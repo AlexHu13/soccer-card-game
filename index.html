@@ -108,7 +108,7 @@ details li{margin:4px 0}
 <li>一人点“创建房间”，把房间码发给朋友；朋友点“加入”。连上后双方各选一支球队，先选先得，都选好就自动开球，房主先开球。</li>
 <li>进攻方先暗选<b>动作</b>和<b>持球人</b>。出牌后持球人会亮给防守方，动作仍然保密。防守方再选<b>应对</b>和<b>防守球员</b>，然后一起翻牌。</li>
 <li>预判是核心：抢断克制过人，拦截克制传球，封堵克制射门。猜对 +3，猜错 −2。看清持球人的特质，猜他想干什么。</li>
-<li>点数 = 属性 + 位置 + 体力 + 预判 + 骰子 + 各种加成，大的一方赢。攻方赢就推进，守方赢就抢回球权。</li>
+<li>点数 = 属性 + 位置 + 体力 + 预判 + 骰子（1 到 4）+ 各种加成，大的一方赢。攻方赢就推进，守方赢就抢回球权。</li>
 <li>在对方半场可以远射（−3）。射门要过门将这一关。势头满 10 格可以打出“高光时刻”（+5）。连续传接成功会积累默契。</li>
 <li>每次上场消耗体力，低于 4 会减分。中场休息恢复体力并重发战术卡。平局进点球大战，罚球方和门将同时选方向。</li>
 </ul></details>
@@ -119,7 +119,7 @@ details li{margin:4px 0}
 <script>
 {
 const $=s=>document.querySelector(s);
-const rnd=n=>Math.floor(Math.random()*n), d6=()=>1+rnd(6), pick=a=>a[rnd(a.length)];
+const rnd=n=>Math.floor(Math.random()*n), dice=()=>1+rnd(4), pick=a=>a[rnd(a.length)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(s,o)=>s.replace(/\{(\w)\}/g,(_,k)=>o[k]??'');
 const sum=a=>a.reduce((s,x)=>s+x[1],0);
@@ -181,13 +181,13 @@ function resolve(at,A,D){
   [[at,A.card],[dt,D.card]].forEach(([t,k])=>{if(k)S.hand[t]=S.hand[t].filter(x=>x!==k)});
   if(A.card?.k==='sprint')ap.sta=Math.min(10,ap.sta+3);if(D.card?.k==='sprint')dp.sta=Math.min(10,dp.sta+3);
   if(A.hl)S.mom[at]=0;if(D.hl)S.mom[dt]=0;
-  const defCards=()=>{ad(dP,'高位逼抢',D.card?.k==='press'?2:0);ad(dP,'摆大巴',D.card?.k==='park'?3:0);ad(dP,'冲刺',D.card?.k==='sprint'?1:0);ad(dP,'高光',D.hl?5:0);ad(dP,'骰子',d6())};
+  const defCards=()=>{ad(dP,'高位逼抢',D.card?.k==='press'?2:0);ad(dP,'摆大巴',D.card?.k==='park'?3:0);ad(dP,'冲刺',D.card?.k==='sprint'?1:0);ad(dP,'高光',D.hl?5:0);ad(dP,'骰子',dice())};
   let key=null;
   if(act==='sh'){
     const g=gk(dt);
     ad(aP,'射门',ap.sh);ad(aP,'体力',staM(ap));ad(aP,'远射',z===3?(ap.tr==='cannon'?-1:-3):0);ad(aP,'机会',S.chance[at]);
     if(ap.tr==='big'&&(S.score[at]<S.score[dt]||S.min>=75)){ad(aP,'大场面',2);notes.push(`【大场面】${ap.n}在关键时刻站了出来！`)}
-    ad(aP,'禁区之狐',ap.tr==='fox'&&z===4?1:0);ad(aP,'定位球',A.card?.k==='set'?3:0);ad(aP,'冲刺',A.card?.k==='sprint'?1:0);ad(aP,'高光',A.hl?5:0);ad(aP,'骰子',d6());
+    ad(aP,'禁区之狐',ap.tr==='fox'&&z===4?1:0);ad(aP,'定位球',A.card?.k==='set'?3:0);ad(aP,'冲刺',A.card?.k==='sprint'?1:0);ad(aP,'高光',A.hl?5:0);ad(aP,'骰子',dice());
     ad(dP,g.n+'扑救',g.sv);ad(dP,'预判',rv);ad(dP,dp.n+'补防',res==='bl'?Math.floor(dp.de/4):0);
     if(g.tr==='wall'&&S.mom[dt]>=6){ad(dP,'门神',2);notes.push(`【门神】${g.n}气势如虹！`)}
     defCards();
@@ -198,7 +198,7 @@ function resolve(at,A,D){
     ad(aP,'禁区之狐',ap.tr==='fox'&&z===4&&act==='dr'?1:0);
     ad(aP,'追风',ap.tr==='speed'&&act==='dr'?1:0);ad(aP,'抗压',ap.tr==='calm'&&z<=2?1:0);ad(aP,'传中手',ap.tr==='cross'&&act==='lp'?2:0);
     if(S.last&&S.last.t===at&&S.last.pid!==ap.id){key=S.last.pid+'>'+ap.id;ad(aP,'默契',Math.min(3,S.chem[key]||0));if(pById(S.last.pid).tr==='brain')ad(aP,'指挥官',2)}
-    ad(aP,'传控',A.card?.k==='tiki'&&(act==='sp'||act==='lp')?2:0);ad(aP,'冲刺',A.card?.k==='sprint'?1:0);ad(aP,'高光',A.hl?5:0);ad(aP,'骰子',d6());
+    ad(aP,'传控',A.card?.k==='tiki'&&(act==='sp'||act==='lp')?2:0);ad(aP,'冲刺',A.card?.k==='sprint'?1:0);ad(aP,'高光',A.hl?5:0);ad(aP,'骰子',dice());
     ad(dP,RES[res].n,dp.de);ad(dP,'位置',fitD(dp,z));ad(dP,'体力',staM(dp));ad(dP,'预判',rv);ad(dP,'屠夫',dp.tr==='butch'&&res==='tk'?2:0);ad(dP,'追风',dp.tr==='speed'&&res==='tk'?1:0);ad(dP,'扫荡者',dp.tr==='sweep'&&res==='ic'?1:0);
     defCards();
   }
