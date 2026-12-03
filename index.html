@@ -28,16 +28,17 @@ h1{font-size:15px;font-weight:700;color:var(--mut);margin:0 0 8px;letter-spacing
 .bar i{height:7px;border-radius:2px;background:#ffffff1f}
 .bar.y i.f{background:var(--you)}.bar.a i.f{background:var(--ai)}
 .bar.full i.f{background:var(--gold)}
-.pitch{position:relative;height:150px;margin:12px 0;border-radius:12px;overflow:hidden;display:flex;border:2px solid #ffffffb0;box-shadow:0 10px 30px #0006}
+.pitch{position:relative;height:196px;margin:12px 0;border-radius:12px;overflow:hidden;display:flex;border:2px solid #ffffffb0;box-shadow:0 10px 30px #0006}
 .zn{flex:1;position:relative;background:#2e8a52;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:13px;color:#ffffffd0;border-right:1px dashed #ffffff40}
 .zn:nth-child(even){background:#287c49}.zn:last-of-type{border-right:0}
 .zn.cur{box-shadow:inset 0 0 0 200px #ffffff1a}
-.box{position:absolute;top:25%;height:50%;width:55%;border:2px solid #ffffffb0}
+.box{position:absolute;top:18%;height:64%;width:55%;border:2px solid #ffffffb0}
 .zn:first-child .box{left:-2px;border-left:0}.zn:nth-child(5) .box{right:-2px;border-right:0}
 .cl{position:absolute;left:50%;top:0;bottom:0;border-left:2px solid #ffffffb0}
 .cc{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border:2px solid #ffffffb0;border-radius:50%}
-.ball{position:absolute;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d9d9d9 60%,#9a9a9a);transition:left .6s cubic-bezier(.3,1.3,.5,1);z-index:2}
+.ball{position:absolute;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d9d9d9 60%,#9a9a9a);transition:left .6s cubic-bezier(.3,1.3,.5,1),top .6s cubic-bezier(.3,1.3,.5,1);z-index:2}
 .ball.y{box-shadow:0 0 0 4px var(--you),0 4px 10px #0008}.ball.a{box-shadow:0 0 0 4px var(--ai),0 4px 10px #0008}
+.ll{position:absolute;left:0;right:0;border-top:1px dashed #ffffff55}.lb{position:absolute;left:6px;margin-top:-10px;font-size:13px;line-height:20px;color:#ffffffc0}
 .dir{position:absolute;top:6px;left:8px;font-size:13px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
 .chc{position:absolute;top:6px;right:8px;font-size:13px;background:var(--gold);color:#1a1a1a;border-radius:6px;padding:0 6px}
 .panel{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px}
@@ -64,7 +65,7 @@ h1{font-size:15px;font-weight:700;color:var(--mut);margin:0 0 8px;letter-spacing
 .at .hi{background:#1d6b42;color:#fff}.at .hi i{color:#d5f0dd}
 .sta{height:5px;background:#00000020;border-radius:3px;overflow:hidden}.sta span{display:block;height:100%;background:#1d6b42}
 .ft{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;font-size:13px}
-.ft span{border-radius:4px;padding:0 5px}.tr{background:#1c2a22;color:#f6f1e3}.gd{color:#1d6b42}.bd{color:#b0402f}.yc{background:#f2c200}
+.ft span{border-radius:4px;padding:0 5px}.tr{background:#1c2a22;color:#f6f1e3}.gd{color:#1d6b42}.bd{color:#b0402f}.yc{background:#f2c200}.ln{color:#5d6b62}
 .opp{display:flex;gap:10px;align-items:center;background:#06170f;border-left:4px solid var(--ai);border-radius:10px;padding:10px;margin-bottom:6px}
 .opp .num{color:var(--ai);font-size:30px}
 .go{width:100%;min-height:50px;margin-top:16px;border:0;border-radius:12px;background:var(--you);color:#06202c;font-size:18px;font-weight:900}
@@ -107,10 +108,12 @@ details li{margin:4px 0}
 <details><summary>怎么玩</summary><ul>
 <li>一人点“创建房间”，把房间码发给朋友；朋友点“加入”。连上后双方各选一支球队，先选先得，都选好就自动开球，房主先开球。</li>
 <li>进攻方先暗选<b>动作</b>和<b>持球人</b>。出牌后持球人会亮给防守方，动作仍然保密。防守方再选<b>应对</b>和<b>防守球员</b>，然后一起翻牌。</li>
-<li>预判是核心：抢断克制过人，拦截克制传球，封堵克制射门。猜对 +3，猜错 −2。看清持球人的特质，猜他想干什么。</li>
+<li>预判是核心：抢断克制过人，拦截克制传球，封堵克制射门和传中。猜对 +3，猜错 −2。看清持球人的特质，猜他想干什么。</li>
 <li>点数 = 属性 + 位置 + 体力 + 预判 + 骰子（1 到 4）+ 各种加成，大的一方赢。攻方赢就推进，守方赢就抢回球权。</li>
+<li><b>左中右三路</b>：球场分成左、中、右三路，球在哪一路双方都看得到。短传和过人可以留在原路或换到相邻一路，长传可以转到任何一路。方向保密，防守方不用猜。推进、传中和防守时，球员在自己擅长的路 +1（不擅长不扣分，射门不算）。把球送到边路或留在边路，进攻方 +1。在边路直接射门 −3。对手的左路就是你的右路。</li>
+<li><b>传中</b>：只能在对方半场或对方禁区的边路用，难度 −2，在对方半场就传再 −2。和射门一样一次定胜负：抢点队友的争顶值 + 传球人的加成（传 6 以上 +1，8 以上 +2，传中手再 +2，擅长这一路 +1），对门将扑救 + 一名争顶最好的队友干扰（争顶 7 以上 +2，3 到 6 是 +1）。输 2 点以内是角球。</li>
 <li>在对方半场可以远射（−3）。射门要过门将这一关：没进时，守方点数最多高 2 点就是角球，高 3 点以上就被抱住，球权交换。势头满 10 格可以打出“高光时刻”（+5）。连续传接成功会积累默契。</li>
-<li><b>犯规</b>：只有选“抢断”才会犯规。后场和中场输 3 点以上、对方半场输 2 点以上、禁区里输 1 点以上就是犯规，再多输 2 点吃黄牌，两黄变红。后场和中场犯规算进攻有利，继续推进；对方半场给任意球；禁区给点球。在禁区里用抢断对付射门的人，没进球但守方只高 0 到 1 点，也判点球。</li>
+<li><b>犯规</b>：只有选“抢断”才会犯规。后场和中场输 4 点以上、对方半场输 2 点以上、禁区里输 1 点以上就是犯规，再多输 2 点吃黄牌，两黄变红。后场和中场犯规算进攻有利，继续推进；对方半场给任意球；禁区给点球。在禁区里用抢断对付射门的人，没进球但守方只高 0 到 1 点，也判点球。</li>
 <li><b>角球</b>：双方同时暗选。前点、后点先比争顶（争顶值 + 主罚加成 + 骰子），防守方猜中落点 +3、猜错 −2；赢了再用头球过门将。短角球没被猜中就进禁区，射门机会 +2，被猜中则丢球权。</li>
 <li><b>任意球</b>：直接射门（用定位球值，难度 −2）、吊入禁区争顶，或短传配合。<b>点球</b>：选主罚和方向，门将同时猜方向。</li>
 <li>每次上场消耗体力，低于 4 会减分。上下半场时间到了，如果进攻方正在对方禁区，裁判不吹哨，直到这次攻势结束；已经判罚的定位球也会罚完。中场休息恢复体力并重发战术卡。平局进点球大战，罚球方和门将同时选方向。</li>
@@ -128,40 +131,48 @@ const fmt=(s,o)=>s.replace(/\{(\w)\}/g,(_,k)=>o[k]??'');
 const sum=a=>a.reduce((s,x)=>s+x[1],0);
 const ZN=['我方禁区','我方半场','中场','对方半场','对方禁区'];
 const NAT={DF:[0,1],MF:[1,2,3],FW:[3,4]};
-const TR={big:{n:'大场面',d:'球队落后或第 75 分钟后，射门 +2'},lone:{n:'独狼',d:'过人 +2，传球 −1'},lead:{n:'领袖',d:'球队丢球后势头不降反升 +3'},lung:{n:'铁肺',d:'体力消耗减半'},brain:{n:'指挥官',d:'他传球成功后，接球队友 +2'},wall:{n:'门神',d:'球队势头 ≥6 时扑救 +2'},butch:{n:'屠夫',d:'抢断 +2，但犯规和黄牌的门槛低 1 点'},fox:{n:'禁区之狐',d:'在对方禁区射门和过人 +1'},speed:{n:'追风',d:'过人 +1，抢断 +1'},calm:{n:'抗压',d:'在本方半场和中场，传球和过人 +1'},cross:{n:'传中手',d:'长传 +2；主罚角球、任意球吊入禁区时 +1'},sweep:{n:'扫荡者',d:'拦截 +1'},cannon:{n:'重炮手',d:'远射只 −1（别人 −3），直接任意球 +1'},air:{n:'制空者',d:'争顶和头球攻门 +1'},gate:{n:'铁闸',d:'用封堵防射门时，补防多 +1'}};
-const ACT={sp:{n:'短传',at:'pa',z:[0,1,2,3,4],adv:1,mod:0,h:'推进 1 格'},dr:{n:'过人',at:'dr',z:[0,1,2,3,4],adv:1,mod:0,h:'推进 1 格，大胜得更多势头'},lp:{n:'长传',at:'pa',z:[0,1,2],adv:2,mod:-2,h:'推进 2 格，难度 −2'},sh:{n:'射门',at:'sh',z:[3,4],mod:0,h:'对决门将'}};
-const RES={tk:{n:'抢断',h:'克制过人'},ic:{n:'拦截',h:'克制传球'},bl:{n:'封堵',h:'克制射门'}};
-const READ={tk:{dr:3,sp:0,lp:-2,sh:-2},ic:{sp:3,lp:2,dr:-2,sh:-2},bl:{sh:3,dr:0,sp:-2,lp:-2}};
+const TR={big:{n:'大场面',d:'球队落后或第 75 分钟后，射门 +2'},lone:{n:'独狼',d:'过人 +2，传球 −1'},lead:{n:'领袖',d:'球队丢球后势头不降反升 +3'},lung:{n:'铁肺',d:'体力消耗减半'},brain:{n:'指挥官',d:'他传球成功后，接球队友 +2'},wall:{n:'门神',d:'球队势头 ≥6 时扑救 +2'},butch:{n:'屠夫',d:'抢断 +2，但犯规和黄牌的门槛低 1 点'},fox:{n:'禁区之狐',d:'在对方禁区射门和过人 +1'},speed:{n:'追风',d:'过人 +1，抢断 +1'},calm:{n:'抗压',d:'在本方半场和中场，传球和过人 +1'},cross:{n:'传中手',d:'长传和传中 +2；主罚角球、任意球吊入禁区时 +1'},sweep:{n:'扫荡者',d:'拦截 +1'},cannon:{n:'重炮手',d:'远射只 −1（别人 −3），直接任意球 +1'},air:{n:'制空者',d:'争顶和头球攻门 +1（包括传中抢点）'},gate:{n:'铁闸',d:'用封堵防射门时，补防多 +1'}};
+const ACT={sp:{n:'短传',at:'pa',z:[0,1,2,3,4],adv:1,mod:0,h:'推进 1 格'},dr:{n:'过人',at:'dr',z:[0,1,2,3,4],adv:1,mod:0,h:'推进 1 格，大胜得更多势头'},lp:{n:'长传',at:'pa',z:[0,1,2],adv:2,mod:-2,h:'推进 2 格，难度 −2'},cr:{n:'传中',at:'pa',z:[3,4],mod:-2,h:'队友抢点头球，难度 −2'},sh:{n:'射门',at:'sh',z:[3,4],mod:0,h:'对决门将'}};
+const RES={tk:{n:'抢断',h:'克制过人'},ic:{n:'拦截',h:'克制传球'},bl:{n:'封堵',h:'克制射门和传中'}};
+const READ={tk:{dr:3,sp:0,lp:-2,cr:-2,sh:-2},ic:{sp:3,lp:2,cr:0,dr:-2,sh:-2},bl:{sh:3,cr:3,dr:0,sp:-2,lp:-2}};
 const AT={pa:'传',dr:'带',sh:'射',de:'防'};
 const TC=[{k:'press',n:'高位逼抢',d:'防守 +2；没断下则对手多推进 1 格',s:'D'},{k:'counter',n:'防守反击',d:'断球后立刻推进 2 格',s:'D'},{k:'park',n:'摆大巴',d:'防守 +3',s:'D'},{k:'tfoul',n:'战术犯规',d:'没断下时拦住这次推进，必吃黄牌（禁区内不能用）',s:'D'},{k:'set',n:'定位球战术',d:'射门 +3，角球和任意球也能用',s:'A'},{k:'tiki',n:'传控',d:'传球 +2',s:'A'},{k:'sprint',n:'体能冲刺',d:'出场球员恢复 3 体力并 +1',s:'B'},{k:'roar',n:'主场声浪',d:'结算后势头 +3',s:'B'}];
 const deal=n=>Array.from({length:n},()=>({...pick(TC)}));
 const L={goal:['球进啦！{p}一脚劲射，皮球直挂死角！','{p}冷静推射——破门！','{p}抓住机会一蹴而就，看台沸腾了！'],save:['{p}的射门被{g}稳稳抱住。','{g}判断准确，把{p}的射门牢牢抱在怀里。'],corner:['{g}飞身把球扑出底线！{p}抱头懊恼。','{g}单掌把球托出横梁！'],cblock:['{d}用身体把{p}的射门挡出底线！'],block:['{d}用身体挡住了{p}的射门！','{d}门前封堵，化解险情！'],sp1:['{p}一脚精准的地面球找到队友。','{p}的传球穿透了{d}身边的空当。','{p}不停球直接分边，节奏一下就快了。'],sp0:['{d}预判到线路，断下了{p}的传球！','{p}的传球被{d}伸脚拦截。'],dr1:['{p}一个变向晃开了{d}！','{p}连过带扣，{d}只能目送。','{p}踩单车，{d}重心被晃丢了！'],dr0:['{d}干净利落地从{p}脚下把球捅走。','{p}想强突，被{d}卡住身位。'],lp1:['{p}一记长传直塞身后！','{p}大脚转移，瞬间推进两个区域！'],lp0:['{p}的长传被{d}头球顶出。','{p}长传偏长，被{d}从容拿下。'],hold:['{p}和{d}缠斗在一起，谁也没占到便宜。']};
-const mk=(id,num,n,pos,pa,dr,sh,de,tr,sv=0,hd=0,fk=0)=>({id,num,n,pos,pa,dr,sh,de,sv,hd,fk,tr,sta:10,yc:0,off:false});
-/* 球员：号码,名字,位置,传,带,射,防,特质,扑救,争顶,定位球。数值由 EA FC 27 官方评分换算，再为六队平衡微调 */
+const mk=(id,num,n,pos,pa,dr,sh,de,tr,sv=0,hd=0,fk=0,ln='')=>({id,num,n,pos,pa,dr,sh,de,sv,hd,fk,ln,tr,sta:10,yc:0,off:false});
+/* 球员：号码,名字,位置,传,带,射,防,特质,扑救,争顶,定位球,擅长的路（0 左 1 中 2 右，按自己的进攻方向）。数值由 EA FC 27 官方评分换算（94 以上 10，90 到 93 是 9，每低 4 分减 1），再为六队平衡微调 */
 const TEAMS=[
-{name:'阿森纳',ps:[[1,'拉亚','GK',0,0,0,0,'wall',10],[6,'加布里埃尔','DF',4,4,1,10,'air',0,10,1],[2,'萨利巴','DF',5,6,1,9,'sweep',0,9,1],[41,'赖斯','MF',9,7,6,8,'lung',0,8,9],[8,'厄德高','MF',9,8,7,4,'brain',0,2,8],[7,'萨卡','FW',9,9,8,3,'cross',0,2,8],[14,'哲凯赖什','FW',6,7,9,1,'fox',0,9,5]]},
-{name:'切尔西',ps:[[1,'大马丁','GK',0,0,0,0,'wall',9],[24,'詹姆斯','DF',8,7,5,8,'cross',0,8,9],[5,'拉克鲁瓦','DF',3,5,1,9,'speed',0,8,1],[25,'凯塞多','MF',7,7,5,9,'sweep',0,6,3],[10,'帕尔默','MF',9,8,8,1,'big',0,3,8],[7,'内托','FW',7,8,7,1,'speed',0,2,7],[9,'佩德罗','FW',6,8,8,1,'fox',0,8,3]]},
-{name:'利物浦',ps:[[1,'阿利松','GK',0,0,0,0,'wall',9],[4,'范戴克','DF',6,5,3,10,'lead',0,10,3],[30,'弗林蓬','DF',6,8,3,6,'speed',0,1,4],[8,'索博斯洛伊','MF',9,8,8,6,'cannon',0,5,10],[38,'赫拉芬贝赫','MF',8,8,7,8,'calm',0,6,6],[7,'维尔茨','FW',9,10,7,1,'brain',0,1,8],[9,'伊萨克','FW',6,8,9,1,'fox',0,8,4]]},
-{name:'曼城',ps:[[1,'多纳鲁马','GK',0,0,0,0,'wall',10],[3,'迪亚斯','DF',5,4,1,9,'lead',0,9,1],[24,'格瓦迪奥尔','DF',7,7,5,8,'gate',0,9,4],[17,'恩佐','MF',9,7,7,6,'brain',0,5,7],[47,'福登','MF',8,9,8,2,'big',0,1,7],[11,'多库','FW',7,10,6,1,'lone',0,1,5],[9,'哈兰德','FW',5,8,10,1,'fox',0,10,3]]},
-{name:'曼联',ps:[[1,'拉门斯','GK',0,0,0,0,'wall',9],[6,'马丁内斯','DF',7,6,2,8,'butch',0,7,3],[4,'德利赫特','DF',4,4,2,9,'air',0,9,1],[8,'B费','MF',10,8,9,5,'brain',0,4,9],[37,'梅努','MF',8,8,5,8,'calm',0,5,3],[10,'库尼亚','FW',7,8,8,1,'cannon',0,5,6],[30,'谢什科','FW',4,8,9,1,'big',0,9,2]]},
-{name:'热刺',ps:[[31,'金斯基','GK',0,0,0,0,'wall',7],[37,'范德文','DF',4,7,3,9,'speed',0,8,1],[23,'波罗','DF',8,7,6,7,'cross',0,5,8],[7,'西蒙斯','MF',8,9,7,3,'brain',0,2,5],[30,'本坦库尔','MF',7,5,5,8,'sweep',0,4,5],[22,'马尔穆什','FW',7,9,9,1,'cannon',0,5,7],[19,'索兰克','FW',4,7,8,3,'fox',0,8,1]]}];
+{name:'阿森纳',ps:[[1,'拉亚','GK',0,0,0,0,'wall',8],[6,'加布里埃尔','DF',3,3,1,9,'air',0,9,1,'01'],[2,'萨利巴','DF',4,5,1,8,'sweep',0,8,1,'1'],[41,'赖斯','MF',8,6,5,7,'lung',0,7,8,'0'],[8,'厄德高','MF',8,7,6,3,'brain',0,1,7,'12'],[7,'萨卡','FW',8,7,7,2,'cross',0,1,7,'2'],[14,'哲凯赖什','FW',5,6,8,1,'fox',0,8,4,'1']]},
+{name:'切尔西',ps:[[1,'大马丁','GK',0,0,0,0,'wall',8],[24,'詹姆斯','DF',7,6,4,7,'cross',0,7,8,'2'],[5,'拉克鲁瓦','DF',2,4,1,8,'speed',0,7,1,'01'],[25,'凯塞多','MF',6,6,4,8,'sweep',0,5,2,'1'],[10,'帕尔默','MF',8,7,7,1,'big',0,2,7,'12'],[7,'内托','FW',6,8,6,1,'speed',0,1,6,'02'],[9,'佩德罗','FW',5,7,7,1,'fox',0,7,2,'01']]},
+{name:'利物浦',ps:[[1,'阿利松','GK',0,0,0,0,'wall',8],[4,'范戴克','DF',5,4,2,9,'lead',0,9,2,'01'],[30,'弗林蓬','DF',5,8,2,5,'speed',0,1,3,'12'],[8,'索博斯洛伊','MF',8,7,7,5,'cannon',0,4,9,'12'],[38,'赫拉芬贝赫','MF',7,7,6,7,'calm',0,5,5,'1'],[7,'维尔茨','FW',8,9,6,1,'brain',0,1,7,'01'],[9,'伊萨克','FW',5,7,8,1,'fox',0,7,3,'1']]},
+{name:'曼城',ps:[[1,'多纳鲁马','GK',0,0,0,0,'wall',9],[3,'迪亚斯','DF',4,3,1,8,'lead',0,8,1,'1'],[24,'格瓦迪奥尔','DF',6,6,4,7,'gate',0,8,3,'01'],[17,'恩佐','MF',8,6,6,5,'brain',0,4,6,'1'],[47,'福登','MF',7,8,7,1,'big',0,1,6,'12'],[11,'多库','FW',6,9,5,1,'lone',0,1,4,'0'],[9,'哈兰德','FW',4,7,10,1,'fox',0,9,2,'1']]},
+{name:'曼联',ps:[[1,'拉门斯','GK',0,0,0,0,'wall',8],[6,'马丁内斯','DF',6,5,1,7,'butch',0,6,2,'01'],[4,'德利赫特','DF',3,3,1,8,'air',0,8,1,'12'],[8,'B费','MF',10,7,8,4,'brain',0,3,8,'12'],[37,'梅努','MF',6,6,4,7,'calm',0,4,2,'1'],[10,'库尼亚','FW',6,7,7,1,'cannon',0,4,5,'01'],[30,'谢什科','FW',3,6,8,1,'big',0,8,1,'1']]},
+{name:'热刺',ps:[[31,'金斯基','GK',0,0,0,0,'wall',7],[37,'范德文','DF',3,6,2,8,'speed',0,7,1,'01'],[23,'波罗','DF',7,6,5,7,'cross',0,4,7,'12'],[7,'西蒙斯','MF',7,8,6,3,'brain',0,1,4,'012'],[30,'本坦库尔','MF',6,5,4,7,'sweep',0,3,4,'012'],[22,'马尔穆什','FW',6,8,8,1,'cannon',0,4,6,'01'],[19,'索兰克','FW',4,6,7,2,'fox',0,7,1,'1']]}];
 const mkTeam=(k,side)=>({name:TEAMS[k].name,short:TEAMS[k].name,ps:TEAMS[k].ps.map((p,i)=>mk(side+'-'+i,...p))});
 
 let S=null,SEL={},lastSeq=-1,peer=null,conn=null,isHost=false,me=0,net='',netBad=false,lobbyMsg='',myCode='';
 const team=t=>S.T[t], field=t=>team(t).ps.filter(p=>p.pos!=='GK'&&!p.off), gk=t=>team(t).ps.find(p=>p.pos==='GK');
 const zOf=t=>t===0?S.pos:4-S.pos;
 const fitA=(p,z)=>NAT[p.pos].includes(z)?1:-2, fitD=(p,z)=>NAT[p.pos].includes(4-z)?1:-2;
+const LN=['左路','中路','右路'];
+const lnOf=t=>t===0?S.lane:2-S.lane, setLn=(t,l)=>{S.lane=t===0?l:2-l}; // S.lane 按房主的进攻方向记
+const fitL=(p,t)=>p.ln.includes(lnOf(t))?1:0;
+const actOk=(t,a)=>!!ACT[a]?.z.includes(zOf(t))&&(a!=='cr'||lnOf(t)!==1);
+const toOk=(t,a,to)=>a==='sh'||a==='cr'?to==null:[0,1,2].includes(to)&&(a==='lp'||Math.abs(to-lnOf(t))<=1);
 const staM=p=>p.sta>=4?0:p.sta>0?-1:-3;
 const pById=id=>S.T[0].ps.concat(S.T[1].ps).find(p=>p.id===id);
 const hasTr=(t,tr)=>team(t).ps.find(p=>!p.off&&p.tr===tr);
-const cardOk=(k,side,act)=>side==='D'?(k.s==='D'||k.s==='B'):(k.s==='B'||(k.s==='A'&&(k.k==='set'?act==='sh':k.k==='tiki'?(act==='sp'||act==='lp'):true)));
+const cardOk=(k,side,act)=>side==='D'?(k.s==='D'||k.s==='B'):(k.s==='B'||(k.s==='A'&&(k.k==='set'?act==='sh':k.k==='tiki'?(act==='sp'||act==='lp'||act==='cr'):true)));
 const move=(t,n)=>{S.pos=t===0?Math.min(4,S.pos+n):Math.max(0,S.pos-n)};
 const addLog=(t,c='')=>{S.log.unshift({t,c});S.log=S.log.slice(0,40)};
 
-const FOUL=[3,3,3,2,1]; // 抢断输这么多点就是犯规，按进攻方所在区域（最后两个是对方半场、对方禁区）
+const FOUL=[4,4,4,2,1]; // 抢断输这么多点就是犯规，按进攻方所在区域（最后两个是对方半场、对方禁区）
 const YELLOW=2; // 比犯规线再多输这么多点就是黄牌
 const LATE=1; // 禁区内用抢断对付射门的人：没进球但守方点数最多高出这么多，判点球
 const CORNER=2; // 射门没进时，守方点数最多高出这么多就是角球，再多就被抱住
+const SIDE=1; // 把球送到（或留在）边路，进攻方加这么多
+const WIDE=-3; // 边路直接射门
+const EARLY=-2; // 在对方半场（还没到禁区）就传中
 const SET={
   corner:{n:'角球',a:{near:'前点',far:'后点',short:'短角球'},d:{near:'守前点',far:'守后点',short:'防短角球'}},
   free:{n:'任意球',a:{shot:'直接射门',far:'吊入禁区',short:'短传配合'},d:{shot:'排人墙',far:'盯人争顶',short:'防短传'}},
@@ -171,7 +182,7 @@ const setCards=(t,isA,type)=>S.hand[t].map((k,i)=>[k,i]).filter(([k])=>type!=='p
 /* ---------- 规则引擎（只在房主那边运行） ---------- */
 function startPick(){S={seq:(S?.seq||0)+1,phase:'pick',pick:[null,null],ready:{},log:[]}}
 function newGame(){
-  S={seq:(S?.seq||0)+1,T:[mkTeam(S.pick[0],0),mkTeam(S.pick[1],1)],score:[0,0],min:0,half:1,stop:1+rnd(4),pos:2,poss:0,mom:[0,0],hand:[deal(3),deal(3)],last:null,chem:{},chance:[0,0],phase:'att',pend:null,rev:null,ready:{},log:[],stats:{sh:[0,0],ok:[0,0]},pens:null};
+  S={seq:(S?.seq||0)+1,T:[mkTeam(S.pick[0],0),mkTeam(S.pick[1],1)],score:[0,0],min:0,half:1,stop:1+rnd(4),pos:2,lane:1,poss:0,mom:[0,0],hand:[deal(3),deal(3)],last:null,chem:{},chance:[0,0],phase:'att',pend:null,rev:null,ready:{},log:[],stats:{sh:[0,0],ok:[0,0]},pens:null};
   addLog(`开球！${team(0).name}对阵${team(1).name}，${team(0).name}先开球。`,'k');
 }
 function next(){
@@ -192,7 +203,7 @@ function next(){
   else S.phase='att';
 }
 function secondHalf(){
-  S.half=2;S.over=false;S.set=null;S.min=45;S.poss=1;S.pos=2;S.last=null;S.chance=[0,0];
+  S.half=2;S.over=false;S.set=null;S.min=45;S.poss=1;S.pos=2;S.lane=1;S.last=null;S.chance=[0,0];
   S.T.forEach(t=>t.ps.forEach(p=>p.sta=Math.min(10,p.sta+3)));
   S.hand=[deal(3),deal(3)];
   addLog(`下半场开始，${team(1).name}开球。球员体力恢复，双方拿到新的战术卡。`,'k');S.phase='att';
@@ -207,16 +218,16 @@ const tire=(ps,notes)=>ps.forEach(p=>{const b=p.sta;p.sta=Math.max(0,p.sta-(p.tr
 function scored(at,notes){
   const dt=1-at,ld=hasTr(dt,'lead');S.score[at]++;S.mom[at]+=4;
   if(ld){S.mom[dt]+=3;notes.push(`【领袖】${ld.n}拍着手让队友抬起头。`)}else S.mom[dt]-=3;
-  S.pos=2;S.poss=dt;
+  S.pos=2;S.lane=1;S.poss=dt;
 }
-const penGoal=(sh,sd,kd)=>sd!==kd?Math.random()>=(10-sh)*.04:Math.random()<(sh>=8?.25:.1);
+const penGoal=(sh,sd,kd)=>sd!==kd?Math.random()>=(9-Math.min(9,sh))*.04:Math.random()<(sh>=7?.25:.1);
 /* 定位球：A={k,tk 主罚,hd 争顶,card}，D={k,pid,card}。角球、任意球、点球都只占一个回合 */
 function resolveSet(){
   const {type,t:at,c}=S.set,dt=1-at,A=c[at],D=c[dt],tk=pById(A.tk),g=gk(dt),aP=[],dP=[],notes=[],ad=(arr,l,v)=>{if(v)arr.push([l,v])};
   const hit=A.k===D.k,rv=hit?3:-2,def=D.pid?pById(D.pid):g,wall=()=>{if(g.tr==='wall'&&S.mom[dt]>=6)ad(st2?st2.dP:dP,'门神',2)};
   let ap=tk,dp=g,out,txt,st2=null;
   [[at,A.card],[dt,D.card]].forEach(([t,k])=>{if(k)S.hand[t]=S.hand[t].filter(x=>x!==k)});
-  S.set=null;S.last=null;S.chance=[0,0];S.min+=S.over?1:1+rnd(2);
+  S.set=null;S.last=null;S.chance=[0,0];S.lane=1;S.min+=S.over?1:1+rnd(2);
   const held=()=>{S.poss=dt;S.pos=dt===0?1:3;S.mom[dt]+=1};
   if(type==='pen'){
     S.stats.sh[at]++;
@@ -235,7 +246,7 @@ function resolveSet(){
     else{out='save';txt=hit?`${tk.n}的任意球打在人墙上！`:`${g.n}稳稳抱住了${tk.n}的任意球。`;held()}
   }else{
     ap=pById(A.hd);dp=def;
-    ad(aP,'争顶',ap.hd);ad(aP,'制空者',ap.tr==='air'?1:0);ad(aP,'传中手',tk.tr==='cross'?1:0);ad(aP,tk.n+'主罚',tk.fk>=9?2:tk.fk>=7?1:0);ad(aP,'体力',staM(ap));ad(aP,'定位球战术',A.card?3:0);ad(aP,'骰子',dice());
+    ad(aP,'争顶',ap.hd);ad(aP,'制空者',ap.tr==='air'?1:0);ad(aP,'传中手',tk.tr==='cross'?1:0);ad(aP,tk.n+'主罚',tk.fk>=8?2:tk.fk>=6?1:0);ad(aP,'体力',staM(ap));ad(aP,'定位球战术',A.card?3:0);ad(aP,'骰子',dice());
     ad(dP,'争顶',dp.hd);ad(dP,'制空者',dp.tr==='air'?1:0);ad(dP,'体力',staM(dp));ad(dP,'预判',rv);ad(dP,'摆大巴',D.card?3:0);ad(dP,'骰子',dice());
     const a=sum(aP),d=sum(dP);
     if(a>d){
@@ -260,34 +271,47 @@ function resolve(at,A,D){
   if(A.card?.k==='sprint')ap.sta=Math.min(10,ap.sta+3);if(D.card?.k==='sprint')dp.sta=Math.min(10,dp.sta+3);
   if(A.hl)S.mom[at]=0;if(D.hl)S.mom[dt]=0;
   const defCards=()=>{ad(dP,'高位逼抢',D.card?.k==='press'?2:0);ad(dP,'摆大巴',D.card?.k==='park'?3:0);ad(dP,'冲刺',D.card?.k==='sprint'?1:0);ad(dP,'高光',D.hl?5:0);ad(dP,'骰子',dice())};
-  let key=null;
-  if(act==='sh'){
+  let key=null,hp=null;
+  if(act==='cr'){
+    const g=gk(dt),cb=field(dt).filter(p=>p!==dp).sort((x,y)=>y.hd-x.hd)[0];hp=pById(A.hd);
+    ad(aP,hp.n+'争顶',hp.hd);ad(aP,'制空者',hp.tr==='air'?1:0);ad(aP,'体力',staM(hp));ad(aP,ap.n+'传球',ap.pa>=8?2:ap.pa>=6?1:0);ad(aP,'传中手',ap.tr==='cross'?2:0);ad(aP,'擅长'+LN[lnOf(at)],fitL(ap,at));ad(aP,'难度',ACT.cr.mod);ad(aP,'提前传中',z===3?EARLY:0);ad(aP,'机会',S.chance[at]);
+    ad(aP,'传控',A.card?.k==='tiki'?2:0);ad(aP,'冲刺',A.card?.k==='sprint'?1:0);ad(aP,'高光',A.hl?5:0);ad(aP,'骰子',dice());
+    ad(dP,g.n+'扑救',g.sv);ad(dP,'预判',rv);ad(dP,dp.n+'补防',res==='bl'?Math.floor((dp.de+1)/4):0);ad(dP,'铁闸',dp.tr==='gate'&&res==='bl'?1:0);ad(dP,cb.n+'争顶干扰',Math.floor((cb.hd+1)/4));ad(dP,'制空者',cb.tr==='air'?1:0);
+    if(g.tr==='wall'&&S.mom[dt]>=6){ad(dP,'门神',2);notes.push(`【门神】${g.n}气势如虹！`)}
+    defCards();
+  }else if(act==='sh'){
     const g=gk(dt);
-    ad(aP,'射门',ap.sh);ad(aP,'体力',staM(ap));ad(aP,'远射',z===3?(ap.tr==='cannon'?-1:-3):0);ad(aP,'机会',S.chance[at]);
+    ad(aP,'射门',ap.sh);ad(aP,'体力',staM(ap));ad(aP,'远射',z===3?(ap.tr==='cannon'?-1:-3):0);ad(aP,'边路小角度',lnOf(at)===1?0:WIDE);ad(aP,'机会',S.chance[at]);
     if(ap.tr==='big'&&(S.score[at]<S.score[dt]||S.min>=75)){ad(aP,'大场面',2);notes.push(`【大场面】${ap.n}在关键时刻站了出来！`)}
     ad(aP,'禁区之狐',ap.tr==='fox'&&z===4?1:0);ad(aP,'定位球',A.card?.k==='set'?3:0);ad(aP,'冲刺',A.card?.k==='sprint'?1:0);ad(aP,'高光',A.hl?5:0);ad(aP,'骰子',dice());
-    ad(dP,g.n+'扑救',g.sv);ad(dP,'预判',rv);ad(dP,dp.n+'补防',res==='bl'?Math.floor(dp.de/4):0);ad(dP,'铁闸',dp.tr==='gate'&&res==='bl'?1:0);
+    ad(dP,g.n+'扑救',g.sv);ad(dP,'预判',rv);ad(dP,dp.n+'补防',res==='bl'?Math.floor((dp.de+1)/4):0);ad(dP,'铁闸',dp.tr==='gate'&&res==='bl'?1:0);
     if(g.tr==='wall'&&S.mom[dt]>=6){ad(dP,'门神',2);notes.push(`【门神】${g.n}气势如虹！`)}
     defCards();
   }else{
     const k=ACT[act].at;
-    ad(aP,ACT[act].n,ap[k]);ad(aP,'位置',fitA(ap,z));ad(aP,'体力',staM(ap));ad(aP,'难度',ACT[act].mod);
+    ad(aP,ACT[act].n,ap[k]);ad(aP,'位置',fitA(ap,z));ad(aP,'体力',staM(ap));ad(aP,'擅长'+LN[lnOf(at)],fitL(ap,at));ad(aP,'边路空间',A.to===1?0:SIDE);ad(aP,'难度',ACT[act].mod);
     if(ap.tr==='lone')ad(aP,'独狼',k==='dr'?2:-1);
     ad(aP,'禁区之狐',ap.tr==='fox'&&z===4&&act==='dr'?1:0);
     ad(aP,'追风',ap.tr==='speed'&&act==='dr'?1:0);ad(aP,'抗压',ap.tr==='calm'&&z<=2?1:0);ad(aP,'传中手',ap.tr==='cross'&&act==='lp'?2:0);
     if(S.last&&S.last.t===at&&S.last.pid!==ap.id){key=S.last.pid+'>'+ap.id;ad(aP,'默契',Math.min(3,S.chem[key]||0));if(pById(S.last.pid).tr==='brain')ad(aP,'指挥官',2)}
-    ad(aP,'传控',A.card?.k==='tiki'&&(act==='sp'||act==='lp')?2:0);ad(aP,'冲刺',A.card?.k==='sprint'?1:0);ad(aP,'高光',A.hl?5:0);ad(aP,'骰子',dice());
-    ad(dP,RES[res].n,dp.de);ad(dP,'位置',fitD(dp,z));ad(dP,'体力',staM(dp));ad(dP,'预判',rv);ad(dP,'屠夫',dp.tr==='butch'&&res==='tk'?2:0);ad(dP,'追风',dp.tr==='speed'&&res==='tk'?1:0);ad(dP,'扫荡者',dp.tr==='sweep'&&res==='ic'?1:0);
+    ad(aP,'传控',A.card?.k==='tiki'?2:0);ad(aP,'冲刺',A.card?.k==='sprint'?1:0);ad(aP,'高光',A.hl?5:0);ad(aP,'骰子',dice());
+    ad(dP,RES[res].n,dp.de);ad(dP,'位置',fitD(dp,z));ad(dP,'擅长'+LN[lnOf(dt)],fitL(dp,dt));ad(dP,'体力',staM(dp));ad(dP,'预判',rv);ad(dP,'屠夫',dp.tr==='butch'&&res==='tk'?2:0);ad(dP,'追风',dp.tr==='speed'&&res==='tk'?1:0);ad(dP,'扫荡者',dp.tr==='sweep'&&res==='ic'?1:0);
     defCards();
   }
   const a=sum(aP),d=sum(dP),o={p:ap.n,d:dp.n,g:gk(dt).n},prevLast=S.last;let out,txt;
   S.min+=S.over?1:2+rnd(3);
-  if(act==='sh'){
+  if(act==='cr'){
+    const h=hp.n,g=gk(dt).n;S.stats.sh[at]++;
+    if(a>d){out='goal';txt=`${ap.n}边路传中，${h}高高跃起，头球破门！`;scored(at,notes)}
+    else if(d-a<=CORNER){out='corner';txt=rv>0?`${dp.n}把${ap.n}的传中挡出底线，角球！`:`${ap.n}传中，${h}的头球被${g}托出底线，角球！`;notes.push(d===a?'双方点数打平，球出底线。':`只差 ${d-a} 点，没能解围干净。`);S.mom[dt]+=1;S.pos=at===0?4:0;S.set={type:'corner',t:at}}
+    else{out='save';txt=rv>0?`${dp.n}贴得很紧，封住了${ap.n}的传中！`:`${ap.n}的传中被${g}摘走，${h}没能抢到点。`;S.mom[dt]+=2;S.poss=dt;S.pos=dt===0?1:3;S.lane=1}
+    S.chance=[0,0];S.last=null;
+  }else if(act==='sh'){
     S.stats.sh[at]++;
     if(a>d){out='goal';txt=fmt(pick(L.goal),o);scored(at,notes)}
     else if(z===4&&res==='tk'&&d-a<=LATE){out='foul';txt=`${dp.n}在禁区里出脚太晚，踢倒了射门的${ap.n}，点球！`;notes.push(`对射门的人用了抢断，守方只高 ${d-a} 点。`);S.mom[at]+=1;S.set={type:'pen',t:at}}
     else if(d-a<=CORNER){out='corner';txt=fmt(pick(res==='bl'&&rv>0?L.cblock:L.corner),o)+'角球！';notes.push(d===a?'双方点数打平，球出底线。':`只差 ${d-a} 点，没能抱住。`);S.mom[dt]+=1;S.pos=at===0?4:0;S.set={type:'corner',t:at}}
-    else{out='save';txt=fmt(pick(res==='bl'&&rv>0?L.block:L.save),o);S.mom[dt]+=2;S.poss=dt;S.pos=dt===0?1:3}
+    else{out='save';txt=fmt(pick(res==='bl'&&rv>0?L.block:L.save),o);S.mom[dt]+=2;S.poss=dt;S.pos=dt===0?1:3;S.lane=1}
     S.chance=[0,0];S.last=null;
   }else if(a>d&&D.card?.k==='tfoul'&&z<4){
     out='foul';txt=`${dp.n}一把拉住${ap.n}，战术犯规！`;S.last=null;S.mom[at]+=1;
@@ -303,7 +327,7 @@ function resolve(at,A,D){
     if(foulAt(dp,res,a-d,z)){notes.push(`${dp.n}犯规，裁判示意进攻有利，继续比赛。`);if(foulAt(dp,res,a-d-YELLOW,z))book(dt,dp,notes)}
     if(z===4)S.chance[at]+=act==='dr'?3:2;
     move(at,Math.min(ACT[act].adv,4-z)+(D.card?.k==='press'?1:0));
-    txt=fmt(pick(L[act+'1']),o)+(z===4?' 禁区里撕开了空间，下一脚射门更有把握。':'');
+    txt=fmt(pick(L[act+'1']),o)+(z===4?' 禁区里撕开了空间，下一脚射门更有把握。':'')+(A.to!==lnOf(at)?` 球转到${LN[A.to]}。`:'');setLn(at,A.to);
     S.mom[at]+=act==='dr'&&a-d>=4?2:1;
     if(key){S.chem[key]=(S.chem[key]||0)+1;if(S.chem[key]===2)notes.push(`${pById(prevLast.pid).n}和${ap.n}越来越有默契了！`)}
     S.last=act==='sp'||act==='lp'?{t:at,pid:ap.id}:null;
@@ -313,7 +337,7 @@ function resolve(at,A,D){
     if(D.card?.k==='counter'){move(dt,2);txt+=' 断球后立刻打出反击！'}
     if(rv>=2)notes.push(`${team(dt).short}完全读懂了${team(at).short}的意图！`);
   }
-  tire([ap,dp],notes);
+  tire(hp?[ap,dp,hp]:[ap,dp],notes);
   if(A.card?.k==='roar')S.mom[at]+=3;if(D.card?.k==='roar')S.mom[dt]+=3;
   S.mom=S.mom.map(m=>Math.max(0,Math.min(10,m)));
   S.rev={at,aN:ACT[act].n,dN:RES[res].n,apId:ap.id,dpId:dp.id,aP,dP,a,d,out,txt,notes};
@@ -339,8 +363,8 @@ function handle(m,who){
     S.pick[who]=m.k;if(S.pick[1-who]!=null)newGame();
   }else if(m.t==='att'&&S.phase==='att'&&who===S.poss){
     const k=m.card!=null?S.hand[who][m.card]:null;
-    if(!ACT[m.act]?.z.includes(zOf(who))||!inField(m.pid)||(k&&!cardOk(k,'A',m.act))||(m.hl&&S.mom[who]<10))return;
-    S.pend={A:{act:m.act,pid:m.pid,card:k||null,hl:!!m.hl}};S.phase='def';
+    if(!Object.hasOwn(ACT,m.act)||!actOk(who,m.act)||!toOk(who,m.act,m.to)||!inField(m.pid)||(m.act==='cr'&&(!inField(m.hd)||m.hd===m.pid))||(k&&!cardOk(k,'A',m.act))||(m.hl&&S.mom[who]<10))return;
+    S.pend={A:{act:m.act,pid:m.pid,to:m.to??null,hd:m.act==='cr'?m.hd:null,card:k||null,hl:!!m.hl}};S.phase='def';
   }else if(m.t==='def'&&S.phase==='def'&&who!==S.poss){
     const k=m.card!=null?S.hand[who][m.card]:null;
     if(!RES[m.res]||!inField(m.pid)||(k&&(!cardOk(k,'D')||(k.k==='tfoul'&&zOf(1-who)===4)))||(m.hl&&S.mom[who]<10))return;
@@ -508,12 +532,13 @@ async function join(code){
 }
 
 /* ---------- 画面 ---------- */
+const LY=[25,50,75], lnTxt=p=>[...p.ln].map(i=>'左中右'[i]).join('')+'路', where=()=>`${ZN[me===0?S.pos:4-S.pos]}${LN[lnOf(me)]}`;
 function pcard(p,role,z,on){
-  const f=role==='a'?fitA(p,z):fitD(p,z),key=role==='a'?(SEL.act?ACT[SEL.act].at:''):'de';
+  const f=role==='a'?fitA(p,z):fitD(p,z),key=role==='a'?(SEL.act?ACT[SEL.act].at:''):'de',fin=role==='a'&&(SEL.act==='sh'||SEL.act==='cr'),l=SEL.act!=='sh'&&fitL(p,me);
   return`<button class="pc ${on?'on':''}" data-pid="${p.id}" aria-pressed="${on}"><div class="pt"><b class="num">${p.num}</b><span class="nm">${esc(p.n)}</span><span class="ps">${p.pos}</span></div>
   <div class="at">${['pa','dr','sh','de'].map(k=>`<span class="${k===key?'hi':''}"><i>${AT[k]}</i>${p[k]}</span>`).join('')}</div>
   <div class="sta" title="体力"><span style="width:${p.sta*10}%"></span></div>
-  <div class="ft">${p.tr?`<span class="tr">${TR[p.tr].n}</span>`:''}<span class="${f>0?'gd':'bd'}">${f>0?'位置合适 +1':'不在位置 −2'}</span>${p.sta<4?'<span class="bd">疲劳</span>':''}${p.yc?'<span class="yc">黄牌</span>':''}</div></button>`;
+  <div class="ft">${p.tr?`<span class="tr">${TR[p.tr].n}</span>`:''}${fin?'':`<span class="${f>0?'gd':'bd'}">${f>0?'位置合适 +1':'不在位置 −2'}</span>`}<span class="${l?'gd':'ln'}">${lnTxt(p)}${l?' +1':''}</span>${p.sta<4?'<span class="bd">疲劳</span>':''}${p.yc?'<span class="yc">黄牌</span>':''}</div></button>`;
 }
 function tcards(side){
   const h=S.hand[me];if(!h.length)return'<p class="hint">本半场战术卡已用完。</p>';
@@ -521,6 +546,7 @@ function tcards(side){
 }
 const hlBtn=()=>S.mom[me]>=10?`<div class="step">势头已满</div><button class="ch hl ${SEL.hl?'on':''}" data-hl="1">高光时刻 +5<small>用掉全部势头</small></button>`:'';
 const wait=t=>`<div class="wait">${t}</div>`;
+const shTxt=z=>{const v=(z===3?-3:0)+(lnOf(me)===1?0:WIDE);return v?`${z===3?'远射':'小角度'} −${-v}`:ACT.sh.h};
 const readyBtn=(label)=>S.ready?.[me]?wait('等待对手……'):`<button class="go" data-go="ready">${label}</button>`;
 function lobby(){
   return`<p class="st">联网双人对战</p><p class="hint">一人创建房间，把房间码发给朋友；朋友打开同一个页面，输入房间码加入。</p>
@@ -561,20 +587,22 @@ function panel(){
   if(S.phase==='set')return setPanel();
   const mine=S.poss===me;
   if(S.phase==='att'){
-    if(!mine)return`<p class="st">${tag()}对手持球 · ${ZN[me===0?S.pos:4-S.pos]}</p>${wait('对手正在选择持球人和动作……')}`;
+    if(!mine)return`<p class="st">${tag()}对手持球 · ${where()}</p>${wait('对手正在选择持球人和动作……')}`;
     if(SEL.sent)return wait('已出牌，等待对手应对……');
     const z=zOf(me);
-    return`<p class="st">${tag()}你方持球 · ${ZN[z]}</p><p class="hint">选动作和持球人。出牌后对手会看到持球人，但看不到你的动作。</p>
-    <div class="step">1　选择动作</div><div class="chips">${Object.keys(ACT).map(a=>`<button class="ch ${SEL.act===a?'on':''}" data-act="${a}" ${ACT[a].z.includes(z)?'':'disabled'}>${ACT[a].n}<small>${a==='sh'&&z===3?'远射 −3':ACT[a].h}</small></button>`).join('')}</div>
+    return`<p class="st">${tag()}你方持球 · ${where()}</p><p class="hint">选动作、方向和持球人。出牌后对手只看得到持球人。</p>
+    <div class="step">1　选择动作</div><div class="chips">${Object.keys(ACT).map(a=>`<button class="ch ${SEL.act===a?'on':''}" data-act="${a}" ${actOk(me,a)?'':'disabled'}>${ACT[a].n}<small>${a==='sh'?shTxt(z):a==='cr'&&z===3?`提前传中，难度 −${-ACT.cr.mod-EARLY}`:ACT[a].h}</small></button>`).join('')}</div>
+    ${SEL.act&&toOk(me,SEL.act,lnOf(me))?`<div class="step">球往哪一路走</div><div class="chips">${LN.map((n,i)=>`<button class="ch ${SEL.to===i?'on':''}" data-to="${i}" aria-pressed="${SEL.to===i}" ${toOk(me,SEL.act,i)?'':'disabled'}>${n}<small>${i===lnOf(me)?'留在这一路':'转过去'}${i===1?'':'，+1'}</small></button>`).join('')}</div>`:''}
     <div class="step">2　选择持球人</div><div class="grid">${field(me).map(p=>pcard(p,'a',z,SEL.pid===p.id)).join('')}</div>
+    ${SEL.act==='cr'?`<div class="step">谁去抢点</div><div class="grid">${field(me).map(p=>scard(p,'hd',SEL.hd===p.id,[['hd','争顶']],p.id===SEL.pid)).join('')}</div>`:''}
     <div class="step">3　战术卡（可选）</div>${tcards('A')}${hlBtn()}
-    <button class="go" data-go="ok" ${SEL.act&&SEL.pid?'':'disabled'}>出牌</button>`}
+    <button class="go" data-go="ok" ${SEL.act&&SEL.pid&&(SEL.act!=='cr'||SEL.hd)?'':'disabled'}>出牌</button>`}
   if(S.phase==='def'){
-    if(mine)return`<p class="st">${tag()}你方持球 · ${ZN[zOf(me)]}</p>${wait('已出牌，对手正在猜你的意图……')}`;
+    if(mine)return`<p class="st">${tag()}你方持球 · ${where()}</p>${wait('已出牌，对手正在猜你的意图……')}`;
     if(SEL.sent)return wait('已应对，马上翻牌……');
     const A=S.pend.A,z=zOf(1-me),c=pById(A.pid);
-    return`<p class="st">${tag()}对手持球 · ${ZN[me===0?S.pos:4-S.pos]}</p><p class="hint">看清持球人，猜他要做什么。</p>
-    <div class="opp"><b class="num">${c.num}</b><div><b>${esc(c.n)}</b>　${c.pos}　传${c.pa} 带${c.dr} 射${c.sh}<br><small>${c.tr?`【${TR[c.tr].n}】${TR[c.tr].d}`:'无特质'}</small></div></div>
+    return`<p class="st">${tag()}对手持球 · ${where()}</p><p class="hint">看清持球人，猜他要做什么。不用猜方向，派擅长这一路的人防守 +1。</p>
+    <div class="opp"><b class="num">${c.num}</b><div><b>${esc(c.n)}</b>　${c.pos}　传${c.pa} 带${c.dr} 射${c.sh}　擅长${lnTxt(c)}<br><small>${c.tr?`【${TR[c.tr].n}】${TR[c.tr].d}`:'无特质'}</small></div></div>
     ${A.card||A.hasCard?'<p class="note">对手扣下了一张战术卡……</p>':''}${A.hl?'<p class="note">对手打出了高光时刻！</p>':''}
     <div class="step">1　选择应对</div><div class="chips">${Object.keys(RES).map(r=>`<button class="ch ${SEL.res===r?'on':''}" data-res="${r}">${RES[r].n}<small>${RES[r].h}</small></button>`).join('')}</div>
     <div class="step">2　派谁防守</div><div class="grid">${field(me).map(p=>pcard(p,'d',z,SEL.pid===p.id)).join('')}</div>
@@ -604,7 +632,7 @@ function render(){
   $('#sb').innerHTML=`<div class="sb"><div class="tm" style="color:var(--you)">${team(me).name}<small>你</small></div><div class="sc">${S.score[me]} : ${S.score[1-me]}<small>${clock}</small></div><div class="tm r" style="color:var(--ai)">${team(1-me).name}<small>对手</small></div></div>
   <div class="mo"><div>你的势头 ${S.mom[me]>=10?'· 高光就绪':''}${bar(me)}</div><div>对手势头 ${S.mom[1-me]>=10?'· 高光就绪':''}${bar(1-me)}</div></div>`;
   const vz=me===0?S.pos:4-S.pos,ch=S.chance[S.poss];
-  $('#pitch').innerHTML=`<div class="pitch">${ZN.map((n,i)=>`<div class="zn ${i===vz?'cur':''}">${i===0||i===4?'<span class="box"></span>':''}${n}</div>`).join('')}<span class="cl"></span><span class="cc"></span><span class="dir">你的进攻方向 →</span>${ch?`<span class="chc">射门机会 +${ch}</span>`:''}<span class="ball ${S.poss===me?'y':'a'}" style="left:${vz*20+10}%"></span></div>`;
+  $('#pitch').innerHTML=`<div class="pitch">${ZN.map((n,i)=>`<div class="zn ${i===vz?'cur':''}">${i===0||i===4?'<span class="box"></span>':''}${n}</div>`).join('')}<span class="cl"></span><span class="cc"></span><span class="ll" style="top:37%"></span><span class="ll" style="top:63%"></span>${['左','中','右'].map((n,i)=>`<span class="lb" style="top:${LY[i]}%">${n}</span>`).join('')}<span class="dir">你的进攻方向 →</span>${ch?`<span class="chc">射门机会 +${ch}</span>`:''}<span class="ball ${S.poss===me?'y':'a'}" style="left:${vz*20+10}%;top:${LY[lnOf(me)]}%"></span></div>`;
   $('#panel').innerHTML=panel();
   $('#log').innerHTML=S.log.map(l=>`<p class="${l.c}">${esc(l.t)}</p>`).join('');
 }
@@ -615,16 +643,17 @@ $('#panel').addEventListener('click',e=>{
   if(d.go==='join')return join($('#code').value);
   if(!S)return;
   if(d.team)return act({t:'pick',k:+d.team});
-  if(d.act){SEL.act=d.act;if(SEL.card!=null&&!cardOk(S.hand[me][SEL.card],'A',SEL.act))SEL.card=null}
+  if(d.act){SEL.act=d.act;if(!toOk(me,d.act,SEL.to??null))SEL.to=toOk(me,d.act,lnOf(me))?lnOf(me):null;if(SEL.card!=null&&!cardOk(S.hand[me][SEL.card],'A',SEL.act))SEL.card=null}
+  else if(d.to)SEL.to=+d.to;
   else if(d.k)SEL.k=d.k;
   else if(d.tk){SEL.tk=d.tk;if(SEL.hd===d.tk)SEL.hd=null}
   else if(d.hd)SEL.hd=d.hd;
   else if(d.go==='set')return act({t:'set',k:SEL.k,tk:SEL.tk,hd:SEL.hd,pid:SEL.pid,card:SEL.card??null});
   else if(d.res)SEL.res=d.res;
-  else if(d.pid)SEL.pid=d.pid;
+  else if(d.pid){SEL.pid=d.pid;if(SEL.hd===d.pid)SEL.hd=null}
   else if(d.card!==undefined){const i=+d.card;SEL.card=SEL.card===i?null:i}
   else if(d.hl)SEL.hl=!SEL.hl;
-  else if(d.go==='ok')return act(S.phase==='att'?{t:'att',act:SEL.act,pid:SEL.pid,card:SEL.card??null,hl:!!SEL.hl}:{t:'def',res:SEL.res,pid:SEL.pid,card:SEL.card??null,hl:!!SEL.hl});
+  else if(d.go==='ok')return act(S.phase==='att'?{t:'att',act:SEL.act,to:SEL.to??null,hd:SEL.act==='cr'?SEL.hd:null,pid:SEL.pid,card:SEL.card??null,hl:!!SEL.hl}:{t:'def',res:SEL.res,pid:SEL.pid,card:SEL.card??null,hl:!!SEL.hl});
   else if(d.go==='ready')return act({t:'ready'});
   else if(d.pen)return act({t:'pen',dir:d.pen});
   render();
