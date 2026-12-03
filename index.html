@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>绿茵卡牌 联网对战</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=Oswald:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* VOICE: a night match under floodlights, punchy live commentary
 IDEA: stadium scoreboard over a chalked pitch; cards dealt from the bench
@@ -114,7 +114,8 @@ details li{margin:4px 0}
 </ul></details>
 <details><summary>球员特质</summary><ul id="trl"></ul></details>
 </div>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="lib/peerjs.min.js"></script>
+<script src="lib/mqtt.min.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -261,39 +262,141 @@ function view(who){
 }
 
 /* ---------- 联网 ---------- */
-const PRE='lvyin-cardgame-';
+/* 两条线路：先试 PeerJS 直连；连不上就走公共 MQTT 中转（内容用房间码加密）。 */
+const PRE='lvyin-cardgame-', P2P_WAIT=8000, RELAY_WAIT=12000, SILENT=20000;
+const RELAYS=['wss://broker.emqx.io:8084/mqtt','wss://broker-cn.emqx.io:8084/mqtt'];
+let relays=[],joinNo=0;
 function broadcast(){render();if(conn&&conn.open)conn.send({t:'state',S:view(1)})}
 function act(m){SEL.sent=true;if(isHost)handle(m,0);else if(conn&&conn.open)conn.send(m);render()}
 function setNet(t,bad=false){net=t;netBad=bad;render()}
-function noLib(){if(typeof Peer==='undefined'){lobbyMsg='联网组件没有加载出来，请检查网络后刷新页面。';render();return true}}
+function noLib(){if(typeof Peer==='undefined'&&typeof mqtt==='undefined'){lobbyMsg='联网组件没有加载出来，请检查网络后刷新页面。';render();return true}}
+async function roomKeys(code){
+  const raw=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveBits']);
+  const b=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(PRE),iterations:200000},raw,384));
+  return{topic:PRE+Array.from(b.slice(0,16),x=>x.toString(16).padStart(2,'0')).join(''),key:await crypto.subtle.importKey('raw',b.slice(16),'AES-GCM',false,['encrypt','decrypt'])};
+}
+/* side: 'h' 房主 / 'g' 客人。每条消息是 {id:客人编号, m:内容} */
+function openRelay(url,K,side,onMsg,onUp){
+  const c=mqtt.connect(url,{protocolVersion:4,connectTimeout:8000,reconnectPeriod:2000,clientId:'lv'+Math.random().toString(36).slice(2,14)});
+  let out=Promise.resolve(),inn=Promise.resolve(),dead=false;
+  const aad=s=>new TextEncoder().encode(s),other=side==='h'?'g':'h';
+  c.on('connect',()=>c.subscribe(K.topic+'/'+side,{qos:1},e=>{if(!e&&!dead)onUp()}));
+  c.on('error',()=>{});
+  c.on('message',(_,d)=>{inn=inn.then(async()=>{
+    let x;try{const u=new Uint8Array(d);x=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12),additionalData:aad(side)},K.key,u.slice(12))))}catch(_){return}
+    if(!dead&&x&&x.m)onMsg(x);
+  }).catch(e=>console.error(e))});
+  return{
+    send(x){out=out.then(async()=>{
+      const iv=crypto.getRandomValues(new Uint8Array(12)),e=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad(other)},K.key,new TextEncoder().encode(JSON.stringify(x))));
+      const u=new Uint8Array(12+e.length);u.set(iv);u.set(e,12);if(!dead)c.publish(K.topic+'/'+other,u,{qos:1});
+    }).catch(e=>console.error(e))},
+    end(){dead=true;c.end(true)}
+  };
+}
+const LOST='对手断开了连接。他可以用同一个房间码重新加入，比赛会接着打。';
+function guestIn(c,how){conn=c;setNet(`已连接（${how}） · 你是房主，执掌北辰FC`);if(!S)newGame();S.seq++;broadcast()}
+function roomReady(){if(!S){lobbyMsg='把房间码发给朋友，等他加入……';render()}}
+async function hostRelay(code){
+  if(typeof mqtt==='undefined')return;
+  const K=await roomKeys(code);if(code!==myCode)return;
+  relays=RELAYS.map(url=>{
+    const r=openRelay(url,K,'h',({id,m})=>{
+      const cur=conn&&conn.open&&conn.r===r&&conn.id===id;
+      if(m.t==='hello'){
+        if(conn&&conn.open&&conn.id!==id){r.send({id,m:{t:'full'}});return}
+        guestIn({id,r,open:true,seen:Date.now(),send:m=>r.send({id,m})},'中转');
+      }else if(cur){
+        conn.seen=Date.now();
+        if(m.t==='ping')conn.send({t:'pong'});
+        else handle(m,1);
+      }else if(!(conn&&conn.open))r.send({id,m:{t:'again'}});
+    },()=>{r.up=true;roomReady();if(conn&&conn.open&&conn.r===r){S.seq++;broadcast()}});
+    return r;
+  });
+}
+setInterval(()=>{if(isHost&&conn&&conn.r&&conn.open&&Date.now()-conn.seen>SILENT){conn.open=false;setNet(LOST,true)}},3000);
 function host(){
   if(noLib())return;
+  relays.forEach(r=>r.end());relays=[];
   myCode=Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[rnd(31)]).join('');
-  isHost=true;me=0;peer=new Peer(PRE+myCode);lobbyMsg='正在创建房间……';render();
-  peer.on('open',()=>{lobbyMsg='把房间码发给朋友，等他加入……';render()});
-  peer.on('connection',c=>{
-    if(conn&&conn.open){c.on('open',()=>c.close());return}
-    conn=c;
-    c.on('open',()=>{setNet('已连接 · 你是房主，执掌北辰FC');if(!S)newGame();S.seq++;broadcast()});
-    c.on('data',m=>handle(m,1));
-    c.on('close',()=>setNet('对手断开了连接。他可以用同一个房间码重新加入，比赛会接着打。',true));
+  isHost=true;me=0;lobbyMsg='正在创建房间……';render();
+  hostRelay(myCode).catch(e=>console.error(e));
+  if(typeof Peer==='undefined')return;
+  const p=peer=new Peer(PRE+myCode);
+  p.on('open',roomReady);
+  p.on('connection',c=>{
+    c.on('open',()=>{if(conn&&conn.open){c.close();return}guestIn(c,'直连')});
+    c.on('data',m=>{if(conn===c)handle(m,1)});
+    c.on('close',()=>{if(conn===c)setNet(LOST,true)});
   });
-  peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();host()}else{lobbyMsg='联网出错：'+e.type;setNet('联网出错：'+e.type,true)}});
-  peer.on('disconnected',()=>{try{peer.reconnect()}catch(_){}});
+  p.on('error',e=>{
+    if(e.type==='unavailable-id'){p.destroy();host();return}
+    if((conn&&conn.open)||relays.some(r=>r.up))return;
+    lobbyMsg='直连线路出错（'+e.type+'），正在等备用线路……';render();
+  });
+  p.on('disconnected',()=>{setTimeout(()=>{try{if(!p.destroyed)p.reconnect()}catch(_){}},3000)});
 }
-function join(code){
+function joinP2P(code){
+  return new Promise(done=>{
+    if(typeof Peer==='undefined')return done(false);
+    let ok=false,over=false;
+    const p=peer=new Peer(),fail=()=>{if(ok||over)return;over=true;p.destroy();done(false)};
+    setTimeout(fail,P2P_WAIT);
+    p.on('open',()=>{
+      if(over)return;
+      const c=p.connect(PRE+code,{reliable:true});
+      c.on('data',m=>{
+        if(over||!m||m.t!=='state')return;
+        if(!ok){ok=true;conn=c;setNet('已连接（直连） · 你执掌铁锤联');done(true)}
+        S=m.S;render();
+      });
+      c.on('close',()=>{if(ok)setNet('和房主断开了连接。刷新页面后可以用原来的房间码重新加入。',true);else fail()});
+    });
+    p.on('error',fail);
+  });
+}
+/* 同一个标签页刷新后编号不变，房主能立刻认出来 */
+function guestId(){
+  const mk=Math.random().toString(36).slice(2,12);
+  try{const v=sessionStorage.getItem('lvyin-id')||mk;sessionStorage.setItem('lvyin-id',v);return v}catch(_){return mk}
+}
+function joinRelay(url,K){
+  return new Promise(done=>{
+    const id=guestId();let ok=false,seen=0,why='silent',up=false;
+    const say=m=>r.send({id,m}),c={r:null,open:false,send:say};
+    const r=c.r=openRelay(url,K,'g',x=>{
+      if(x.id!==id)return;const m=x.m;seen=Date.now();
+      if(m.t==='full'){why='full';return}
+      if(m.t==='again'){say({t:'hello'});return}
+      if(m.t!=='state')return;
+      if(!c.open){c.open=true;conn=c;setNet('已连接（中转） · 你执掌铁锤联')}
+      S=m.S;render();if(!ok){ok=true;done('ok')}
+    },()=>{up=true;say({t:'hello'})});
+    const tick=setInterval(()=>{
+      if(c.open&&Date.now()-seen>SILENT){c.open=false;setNet('连接中断，正在自动重连……请让房主确认页面还开着。',true)}
+      if(up)say({t:c.open?'ping':'hello'});
+    },3000);
+    setTimeout(()=>{if(!ok){clearInterval(tick);r.end();done(up?why:'down')}},RELAY_WAIT);
+  });
+}
+async function join(code){
   if(noLib())return;
   code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(code.length!==5){lobbyMsg='房间码是 5 位。';render();return}
-  isHost=false;me=1;lobbyMsg='正在连接……';render();
-  peer=new Peer();
-  peer.on('open',()=>{
-    conn=peer.connect(PRE+code,{reliable:true});
-    conn.on('open',()=>setNet('已连接 · 你执掌铁锤联'));
-    conn.on('data',m=>{if(m&&m.t==='state'){S=m.S;render()}});
-    conn.on('close',()=>setNet('和房主断开了连接。刷新页面后可以用原来的房间码重新加入。',true));
-  });
-  peer.on('error',e=>{lobbyMsg=e.type==='peer-unavailable'?'找不到这个房间，检查一下房间码，或者让房主确认页面还开着。':'联网出错：'+e.type;render()});
+  if(joinNo)return;joinNo=1;
+  const say=t=>{lobbyMsg=t;render();const i=$('#code');if(i)i.value=code};
+  try{
+    isHost=false;me=1;say('正在连接……');
+    if(await joinP2P(code))return;
+    const res=[];
+    if(typeof mqtt!=='undefined'){
+      const K=await roomKeys(code);
+      for(const u of RELAYS){say(`直连不通，正在试备用线路 ${res.length+1}/${RELAYS.length}……`);const x=await joinRelay(u,K);if(x==='ok')return;res.push(x)}
+    }
+    say(res.includes('full')?'这个房间已经有人了。如果是你刚掉线，等 20 秒再点加入。':res.includes('silent')?'找不到这个房间，检查一下房间码，或者让房主确认页面还开着、并且刷新到了最新版。':'直连和备用线路都连不上，请换个网络（比如手机热点）再试。');
+  }catch(e){console.error(e);say('联网出错：'+(e.message||e))}
+  finally{joinNo=0}
 }
 
 /* ---------- 画面 ---------- */
