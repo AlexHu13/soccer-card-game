@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>绿茵卡牌 联网对战</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a night match under floodlights, punchy live commentary
+IDEA: stadium scoreboard over a chalked pitch; cards dealt from the bench
+PICTURE: the pitch strip with the ball rolling between five chalk zones
+COLOUR/TYPE: pitch green, chalk white, sky blue (you) vs coral (rival), gold for highlights; Oswald digits + Noto Sans SC
+LAYOUT: scoreboard, pitch, decision panel, live commentary; one column, max 760px */
+:root{color-scheme:dark;--bg:#0a2619;--pan:#103424;--pan2:#17452f;--line:#2b5e46;--ink:#eef5ea;--mut:#a7c2b0;--you:#7fd3ff;--ai:#ff7a63;--gold:#ffd84a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 60% at 50% -10%,#1d5a3d 0,var(--bg) 60%) fixed;color:var(--ink);font:16px/1.5 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:14px max(3vw,10px) 40px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1{font-size:15px;font-weight:700;color:var(--mut);margin:0 0 8px;letter-spacing:.02em}
+.sb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;background:#06170f;border:1px solid var(--line);border-radius:14px;padding:10px 14px;gap:8px}
+.tm{font-weight:900;font-size:17px}.tm.r{text-align:right}
+.tm small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.sc{font:700 40px/1 Oswald,sans-serif;text-align:center;white-space:nowrap}
+.sc small{display:block;font:500 15px Oswald,sans-serif;color:var(--gold);margin-top:2px}
+.mo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 2px 0}
+.mo div{font-size:13px;color:var(--mut)}
+.bar{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;margin-top:3px}
+.bar i{height:7px;border-radius:2px;background:#ffffff1f}
+.bar.y i.f{background:var(--you)}.bar.a i.f{background:var(--ai)}
+.bar.full i.f{background:var(--gold)}
+.pitch{position:relative;height:150px;margin:12px 0;border-radius:12px;overflow:hidden;display:flex;border:2px solid #ffffffb0;box-shadow:0 10px 30px #0006}
+.zn{flex:1;position:relative;background:#2e8a52;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:13px;color:#ffffffd0;border-right:1px dashed #ffffff40}
+.zn:nth-child(even){background:#287c49}.zn:last-of-type{border-right:0}
+.zn.cur{box-shadow:inset 0 0 0 200px #ffffff1a}
+.box{position:absolute;top:25%;height:50%;width:55%;border:2px solid #ffffffb0}
+.zn:first-child .box{left:-2px;border-left:0}.zn:nth-child(5) .box{right:-2px;border-right:0}
+.cl{position:absolute;left:50%;top:0;bottom:0;border-left:2px solid #ffffffb0}
+.cc{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border:2px solid #ffffffb0;border-radius:50%}
+.ball{position:absolute;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d9d9d9 60%,#9a9a9a);transition:left .6s cubic-bezier(.3,1.3,.5,1);z-index:2}
+.ball.y{box-shadow:0 0 0 4px var(--you),0 4px 10px #0008}.ball.a{box-shadow:0 0 0 4px var(--ai),0 4px 10px #0008}
+.dir{position:absolute;top:6px;left:8px;font-size:13px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
+.chc{position:absolute;top:6px;right:8px;font-size:13px;background:var(--gold);color:#1a1a1a;border-radius:6px;padding:0 6px}
+.panel{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px}
+.st{font-size:20px;font-weight:900;margin:0 0 2px}
+.hint{color:var(--mut);font-size:14px;margin:0 0 10px}
+.step{font-size:14px;font-weight:700;color:var(--mut);margin:14px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.ch{min-height:44px;padding:6px 12px;border-radius:10px;background:var(--pan2);border:1px solid var(--line);text-align:left;line-height:1.25}
+.ch small{display:block;font-size:13px;color:var(--mut)}
+.ch.on{background:var(--you);color:#06202c;border-color:var(--you)}.ch.on small{color:#06202cb0}
+.ch:disabled{opacity:.35;cursor:not-allowed}
+.ch.tc{border-style:dashed}.ch.tc.on{background:var(--gold);border-color:var(--gold);color:#222}.ch.tc.on small{color:#333}
+.ch.hl{border-color:var(--gold);color:var(--gold)}.ch.hl.on{background:var(--gold);color:#222}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pc{background:linear-gradient(#f6f1e3,#e7dfc8);color:#1c2a22;border:3px solid transparent;border-radius:10px;padding:8px;text-align:left;min-height:44px}
+.pc.on{border-color:var(--you);box-shadow:0 0 0 2px #06202c inset}
+.pc:disabled{opacity:.35}
+.pt{display:flex;align-items:baseline;gap:6px}
+.num{font:700 22px/1 Oswald,sans-serif;color:#1d6b42}
+.nm{font-weight:900;font-size:16px}.ps{margin-left:auto;font-size:13px;color:#5d6b62}
+.at{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin:6px 0 4px;font:600 15px Oswald,sans-serif;text-align:center}
+.at span{background:#0000000d;border-radius:4px;padding:1px 0}
+.at i{display:block;font:400 13px "Noto Sans SC";font-style:normal;color:#5d6b62}
+.at .hi{background:#1d6b42;color:#fff}.at .hi i{color:#d5f0dd}
+.sta{height:5px;background:#00000020;border-radius:3px;overflow:hidden}.sta span{display:block;height:100%;background:#1d6b42}
+.ft{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;font-size:13px}
+.ft span{border-radius:4px;padding:0 5px}.tr{background:#1c2a22;color:#f6f1e3}.gd{color:#1d6b42}.bd{color:#b0402f}.yc{background:#f2c200}
+.opp{display:flex;gap:10px;align-items:center;background:#06170f;border-left:4px solid var(--ai);border-radius:10px;padding:10px;margin-bottom:6px}
+.opp .num{color:var(--ai);font-size:30px}
+.go{width:100%;min-height:50px;margin-top:16px;border:0;border-radius:12px;background:var(--you);color:#06202c;font-size:18px;font-weight:900}
+.go:disabled{background:#ffffff26;color:#ffffff80;cursor:not-allowed}
+.rv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.side{background:#06170f;border-radius:10px;padding:10px;border-top:4px solid var(--you)}.side.a{border-color:var(--ai)}
+.side h3{margin:0;font-size:18px}.side p{margin:0 0 6px;color:var(--mut);font-size:14px}
+.row{display:flex;justify-content:space-between;font-size:14px;border-bottom:1px solid #ffffff14;padding:2px 0}
+.row b{font-family:Oswald;font-weight:500}.neg{color:#ff9f8f}
+.tot{font:700 36px/1.1 Oswald,sans-serif;text-align:right;margin-top:4px}
+.res{margin:12px 0 0;padding:12px;border-radius:10px;background:var(--pan2);font-size:17px;font-weight:700}
+.res.goal{background:var(--gold);color:#1e1e1e}
+.note{font-size:14px;color:var(--gold);margin:6px 0 0}
+.log{margin-top:14px;background:#06170f;border-radius:14px;padding:10px 14px;max-height:260px;overflow:auto}
+.log h2{font-size:14px;color:var(--mut);margin:0 0 6px}
+.log p{margin:0;padding:4px 0;border-bottom:1px solid #ffffff10;font-size:15px}
+.log p.goal{color:var(--gold);font-weight:700}.log p.k{color:var(--mut)}
+.pk{display:flex;gap:6px;align-items:center;margin:6px 0;font-size:15px}
+.pk i{width:16px;height:16px;border-radius:50%;background:#ffffff26;display:inline-block}
+.pk i.g{background:#5fdc8a}.pk i.m{background:#ff7a63}
+details{margin-top:12px;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:15px}
+summary{cursor:pointer;font-weight:700;min-height:30px}
+details li{margin:4px 0}
+@media(prefers-reduced-motion:reduce){.ball{transition:none}}
+@media(max-width:420px){.sc{font-size:32px}.tm{font-size:15px}.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.nm{font-size:15px}}
+
+.code{font:700 46px/1.1 Oswald,sans-serif;letter-spacing:.15em;color:var(--gold);text-align:center;margin:10px 0}
+.jn{display:flex;gap:8px}
+.jn input{flex:1;font:700 20px Oswald,sans-serif;min-height:48px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#06170f;color:var(--ink);text-transform:uppercase;letter-spacing:.2em}
+.net{font-size:13px;color:var(--mut);margin:0 0 8px}.net.bad{color:var(--ai);font-weight:700}
+.wait{padding:18px;text-align:center;color:var(--mut);background:#06170f;border-radius:10px;margin-top:10px}
+</style></head><body>
+<div class="wrap">
+<h1>绿茵卡牌 · 联网双人对战</h1>
+<p class="net" id="net"></p>
+<div id="sb"></div>
+<div id="pitch"></div>
+<div class="panel" id="panel"></div>
+<div class="log"><h2>现场解说</h2><div id="log"></div></div>
+<details><summary>怎么玩</summary><ul>
+<li>一人点“创建房间”，把房间码发给朋友；朋友点“加入”。房主是北辰FC，加入的人是铁锤联。</li>
+<li>进攻方先暗选<b>动作</b>和<b>持球人</b>。出牌后持球人会亮给防守方，动作仍然保密。防守方再选<b>应对</b>和<b>防守球员</b>，然后一起翻牌。</li>
+<li>预判是核心：抢断克制过人，拦截克制传球，封堵克制射门。猜对 +3，猜错 −2。看清持球人的特质，猜他想干什么。</li>
+<li>点数 = 属性 + 位置 + 体力 + 预判 + 骰子 + 各种加成，大的一方赢。攻方赢就推进，守方赢就抢回球权。</li>
+<li>在对方半场可以远射（−3）。射门要过门将这一关。势头满 10 格可以打出“高光时刻”（+5）。连续传接成功会积累默契。</li>
+<li>每次上场消耗体力，低于 4 会减分。中场休息恢复体力并重发战术卡。平局进点球大战，罚球方和门将同时选方向。</li>
+</ul></details>
+<details><summary>球员特质</summary><ul id="trl"></ul></details>
+</div>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const rnd=n=>Math.floor(Math.random()*n), d6=()=>1+rnd(6), pick=a=>a[rnd(a.length)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(s,o)=>s.replace(/\{(\w)\}/g,(_,k)=>o[k]??'');
+const sum=a=>a.reduce((s,x)=>s+x[1],0);
+const ZN=['我方禁区','我方半场','中场','对方半场','对方禁区'];
+const NAT={DF:[0,1],MF:[1,2,3],FW:[3,4]};
+const TR={big:{n:'大场面',d:'球队落后或第 75 分钟后，射门 +2'},lone:{n:'独狼',d:'过人 +2，传球 −1'},lead:{n:'领袖',d:'球队丢球后势头不降反升 +3'},lung:{n:'铁肺',d:'体力消耗减半'},brain:{n:'指挥官',d:'他传球成功后，接球队友 +2'},wall:{n:'门神',d:'球队势头 ≥6 时扑救 +2'},butch:{n:'屠夫',d:'抢断 +2，但抢断失败有 30% 吃黄牌，两黄变红'},fox:{n:'禁区之狐',d:'在对方禁区射门和过人 +1'}};
+const ACT={sp:{n:'短传',at:'pa',z:[0,1,2,3,4],adv:1,mod:0,h:'推进 1 格'},dr:{n:'过人',at:'dr',z:[0,1,2,3,4],adv:1,mod:0,h:'推进 1 格，大胜得更多势头'},lp:{n:'长传',at:'pa',z:[0,1,2],adv:2,mod:-2,h:'推进 2 格，难度 −2'},sh:{n:'射门',at:'sh',z:[3,4],mod:0,h:'对决门将'}};
+const RES={tk:{n:'抢断',h:'克制过人'},ic:{n:'拦截',h:'克制传球'},bl:{n:'封堵',h:'克制射门'}};
+const READ={tk:{dr:3,sp:0,lp:-2,sh:-2},ic:{sp:3,lp:2,dr:-2,sh:-2},bl:{sh:3,dr:0,sp:-2,lp:-2}};
+const AT={pa:'传',dr:'带',sh:'射',de:'防'};
+const TC=[{k:'press',n:'高位逼抢',d:'防守 +2；没断下则对手多推进 1 格',s:'D'},{k:'counter',n:'防守反击',d:'断球后立刻推进 2 格',s:'D'},{k:'park',n:'摆大巴',d:'防守 +3',s:'D'},{k:'set',n:'定位球战术',d:'射门 +3',s:'A'},{k:'tiki',n:'传控',d:'传球 +2',s:'A'},{k:'sprint',n:'体能冲刺',d:'出场球员恢复 3 体力并 +1',s:'B'},{k:'roar',n:'主场声浪',d:'结算后势头 +3',s:'B'}];
+const deal=n=>Array.from({length:n},()=>({...pick(TC)}));
+const L={goal:['球进啦！{p}一脚劲射，皮球直挂死角！','{p}冷静推射——破门！','{p}抓住机会一蹴而就，看台沸腾了！'],save:['{g}飞身扑出！{p}抱头懊恼。','{p}的射门被{g}稳稳抱住。','{g}单掌把球托出横梁！'],block:['{d}用身体挡住了{p}的射门！','{d}门前封堵，化解险情！'],sp1:['{p}一脚精准的地面球找到队友。','{p}的传球穿透了{d}身边的空当。','{p}不停球直接分边，节奏一下就快了。'],sp0:['{d}预判到线路，断下了{p}的传球！','{p}的传球被{d}伸脚拦截。'],dr1:['{p}一个变向晃开了{d}！','{p}连过带扣，{d}只能目送。','{p}踩单车，{d}重心被晃丢了！'],dr0:['{d}干净利落地从{p}脚下把球捅走。','{p}想强突，被{d}卡住身位。'],lp1:['{p}一记长传直塞身后！','{p}大脚转移，瞬间推进两个区域！'],lp0:['{p}的长传被{d}头球顶出。','{p}长传偏长，被{d}从容拿下。'],hold:['{p}和{d}缠斗在一起，谁也没占到便宜。']};
+const mk=(id,num,n,pos,pa,dr,sh,de,tr,sv=0)=>({id,num,n,pos,pa,dr,sh,de,sv,tr,sta:10,yc:0,off:false});
+const teams=()=>[{name:'北辰FC',short:'北辰',ps:[mk('y1',1,'陈墙','GK',0,0,0,0,'wall',8),mk('y4',4,'罗铁','DF',4,3,2,8,'butch'),mk('y5',5,'林川','DF',6,4,3,7,'lead'),mk('y8',8,'周弈','MF',9,6,5,5,'brain'),mk('y6',6,'韩奔','MF',6,6,5,6,'lung'),mk('y7',7,'苏风','FW',4,9,7,2,'lone'),mk('y9',9,'高远','FW',5,6,9,2,'big')]},
+{name:'铁锤联',short:'铁锤',ps:[mk('a1',1,'马克','GK',0,0,0,0,'wall',7),mk('a3',3,'巴斯','DF',5,3,2,9,'butch'),mk('a2',2,'伊万','DF',7,5,3,6,'lung'),mk('a10',10,'卡洛','MF',8,8,6,3,'lone'),mk('a14',14,'托雷','MF',7,5,5,7,'lead'),mk('a11',11,'埃迪','FW',5,7,8,3,'fox'),mk('a9',9,'里奥','FW',4,5,9,3,'big')]}];
+
+let S=null,SEL={},lastSeq=-1,peer=null,conn=null,isHost=false,me=0,net='',netBad=false,lobbyMsg='',myCode='';
+const team=t=>S.T[t], field=t=>team(t).ps.filter(p=>p.pos!=='GK'&&!p.off), gk=t=>team(t).ps.find(p=>p.pos==='GK');
+const zOf=t=>t===0?S.pos:4-S.pos;
+const fitA=(p,z)=>NAT[p.pos].includes(z)?1:-2, fitD=(p,z)=>NAT[p.pos].includes(4-z)?1:-2;
+const staM=p=>p.sta>=4?0:p.sta>0?-1:-3;
+const pById=id=>S.T[0].ps.concat(S.T[1].ps).find(p=>p.id===id);
+const hasTr=(t,tr)=>team(t).ps.find(p=>!p.off&&p.tr===tr);
+const cardOk=(k,side,act)=>side==='D'?(k.s==='D'||k.s==='B'):(k.s==='B'||(k.s==='A'&&(k.k==='set'?act==='sh':k.k==='tiki'?(act==='sp'||act==='lp'):true)));
+const move=(t,n)=>{S.pos=t===0?Math.min(4,S.pos+n):Math.max(0,S.pos-n)};
+const addLog=(t,c='')=>{S.log.unshift({t,c});S.log=S.log.slice(0,40)};
+
+/* ---------- 规则引擎（只在房主那边运行） ---------- */
+function newGame(){
+  S={seq:(S?.seq||0)+1,T:teams(),score:[0,0],min:0,half:1,stop:1+rnd(4),pos:2,poss:0,mom:[0,0],hand:[deal(3),deal(3)],last:null,chem:{},chance:[0,0],phase:'att',pend:null,rev:null,ready:{},log:[],stats:{sh:[0,0],ok:[0,0]},pens:null};
+  addLog('开球！北辰FC 对阵 铁锤联，北辰先开球。','k');
+}
+function next(){
+  S.pend=null;
+  if(S.half===1&&S.min>=45){S.phase='half';addLog('上半场结束。','k')}
+  else if(S.half===2&&S.min>=90+S.stop){
+    if(S.score[0]===S.score[1]){S.phase='pens';S.pens={k:[[],[]],turn:0,ch:{},msg:'常规时间战平，进入点球大战！北辰先罚。'};addLog('常规时间战平，点球决胜！','k')}
+    else{S.phase='end';addLog('全场比赛结束！','k')}}
+  else S.phase='att';
+}
+function secondHalf(){
+  S.half=2;S.min=45;S.poss=1;S.pos=2;S.last=null;S.chance=[0,0];
+  S.T.forEach(t=>t.ps.forEach(p=>p.sta=Math.min(10,p.sta+3)));
+  S.hand=[deal(3),deal(3)];
+  addLog('下半场开始，铁锤联开球。球员体力恢复，双方拿到新的战术卡。','k');S.phase='att';
+}
+function resolve(at,A,D){
+  const dt=1-at,z=zOf(at),ap=pById(A.pid),dp=pById(D.pid),act=A.act,res=D.res,rv=READ[res][act];
+  const aP=[],dP=[],notes=[],ad=(arr,l,v)=>{if(v)arr.push([l,v])};
+  [[at,A.card],[dt,D.card]].forEach(([t,k])=>{if(k)S.hand[t]=S.hand[t].filter(x=>x!==k)});
+  if(A.card?.k==='sprint')ap.sta=Math.min(10,ap.sta+3);if(D.card?.k==='sprint')dp.sta=Math.min(10,dp.sta+3);
+  if(A.hl)S.mom[at]=0;if(D.hl)S.mom[dt]=0;
+  const defCards=()=>{ad(dP,'高位逼抢',D.card?.k==='press'?2:0);ad(dP,'摆大巴',D.card?.k==='park'?3:0);ad(dP,'冲刺',D.card?.k==='sprint'?1:0);ad(dP,'高光',D.hl?5:0);ad(dP,'骰子',d6())};
+  let key=null;
+  if(act==='sh'){
+    const g=gk(dt);
+    ad(aP,'射门',ap.sh);ad(aP,'体力',staM(ap));ad(aP,'远射',z===3?-3:0);ad(aP,'机会',S.chance[at]);
+    if(ap.tr==='big'&&(S.score[at]<S.score[dt]||S.min>=75)){ad(aP,'大场面',2);notes.push(`【大场面】${ap.n}在关键时刻站了出来！`)}
+    ad(aP,'禁区之狐',ap.tr==='fox'&&z===4?1:0);ad(aP,'定位球',A.card?.k==='set'?3:0);ad(aP,'冲刺',A.card?.k==='sprint'?1:0);ad(aP,'高光',A.hl?5:0);ad(aP,'骰子',d6());
+    ad(dP,g.n+'扑救',g.sv);ad(dP,'预判',rv);ad(dP,dp.n+'补防',res==='bl'?Math.floor(dp.de/4):0);
+    if(g.tr==='wall'&&S.mom[dt]>=6){ad(dP,'门神',2);notes.push(`【门神】${g.n}气势如虹！`)}
+    defCards();
+  }else{
+    const k=ACT[act].at;
+    ad(aP,ACT[act].n,ap[k]);ad(aP,'位置',fitA(ap,z));ad(aP,'体力',staM(ap));ad(aP,'难度',ACT[act].mod);
+    if(ap.tr==='lone')ad(aP,'独狼',k==='dr'?2:-1);
+    ad(aP,'禁区之狐',ap.tr==='fox'&&z===4&&act==='dr'?1:0);
+    if(S.last&&S.last.t===at&&S.last.pid!==ap.id){key=S.last.pid+'>'+ap.id;ad(aP,'默契',Math.min(3,S.chem[key]||0));if(pById(S.last.pid).tr==='brain')ad(aP,'指挥官',2)}
+    ad(aP,'传控',A.card?.k==='tiki'&&(act==='sp'||act==='lp')?2:0);ad(aP,'冲刺',A.card?.k==='sprint'?1:0);ad(aP,'高光',A.hl?5:0);ad(aP,'骰子',d6());
+    ad(dP,RES[res].n,dp.de);ad(dP,'位置',fitD(dp,z));ad(dP,'体力',staM(dp));ad(dP,'预判',rv);ad(dP,'屠夫',dp.tr==='butch'&&res==='tk'?2:0);
+    defCards();
+  }
+  const a=sum(aP),d=sum(dP),o={p:ap.n,d:dp.n,g:gk(dt).n},prevLast=S.last;let out,txt;
+  S.min+=2+rnd(3);
+  if(act==='sh'){
+    S.stats.sh[at]++;
+    if(a>d){out='goal';S.score[at]++;txt=fmt(pick(L.goal),o);S.mom[at]+=4;const ld=hasTr(dt,'lead');if(ld){S.mom[dt]+=3;notes.push(`【领袖】${ld.n}拍着手让队友抬起头。`)}else S.mom[dt]-=3;S.pos=2;S.poss=dt}
+    else{out='save';txt=fmt(pick(res==='bl'&&rv>0?L.block:L.save),o);S.mom[dt]+=2;S.poss=dt;S.pos=dt===0?1:3}
+    S.chance=[0,0];S.last=null;
+  }else if(a>d){
+    out='ok';S.stats.ok[at]++;
+    if(z===4)S.chance[at]+=act==='dr'?3:2;
+    move(at,Math.min(ACT[act].adv,4-z)+(D.card?.k==='press'?1:0));
+    txt=fmt(pick(L[act+'1']),o)+(z===4?' 禁区里撕开了空间，下一脚射门更有把握。':'');
+    S.mom[at]+=act==='dr'&&a-d>=4?2:1;
+    if(key){S.chem[key]=(S.chem[key]||0)+1;if(S.chem[key]===2)notes.push(`${pById(prevLast.pid).n}和${ap.n}越来越有默契了！`)}
+    S.last=act==='sp'||act==='lp'?{t:at,pid:ap.id}:null;
+  }else if(a===d){out='hold';txt=fmt(L.hold[0],o);S.last=null}
+  else{
+    out='lost';txt=fmt(pick(L[act+'0']),o);S.poss=dt;S.chance=[0,0];S.last=null;S.mom[dt]+=rv>=2?2:1;
+    if(D.card?.k==='counter'){move(dt,2);txt+=' 断球后立刻打出反击！'}
+    if(rv>=2)notes.push(`${team(dt).short}完全读懂了${team(at).short}的意图！`);
+  }
+  if(dp.tr==='butch'&&res==='tk'&&(out==='ok'||out==='goal')&&Math.random()<.3){dp.yc++;if(dp.yc>=2){dp.off=true;notes.push(`红牌！${dp.n}两黄变一红被罚下，${team(dt).short}少一人作战！`)}else notes.push(`${dp.n}动作太大，吃到一张黄牌。`)}
+  [ap,dp].forEach(p=>{const b=p.sta;p.sta=Math.max(0,p.sta-(p.tr==='lung'?.5:1));if(b>=4&&p.sta<4)notes.push(`${p.n}看起来体力不支了。`)});
+  if(A.card?.k==='roar')S.mom[at]+=3;if(D.card?.k==='roar')S.mom[dt]+=3;
+  S.mom=S.mom.map(m=>Math.max(0,Math.min(10,m)));
+  S.rev={at,A,D,apId:ap.id,dpId:dp.id,aP,dP,a,d,out,txt,notes};
+  addLog(`${S.min}′ ${txt}`,out==='goal'?'goal':'');notes.forEach(n=>addLog(n,'k'));
+  S.pend=null;S.phase='rev';
+}
+const penOrder=t=>field(t).slice().sort((a,b)=>b.sh-a.sh).concat([gk(t)]);
+function kick(){
+  const P=S.pens,t=P.turn,ord=penOrder(t),sh=ord[P.k[t].length%ord.length],dn={l:'左',c:'中',r:'右'},sd=P.ch[t],kd=P.ch[1-t];
+  const g=sd!==kd?Math.random()>=(10-sh.sh)*.04:Math.random()<(sh.sh>=8?.25:.1);
+  P.k[t].push(g);P.ch={};
+  P.msg=`${team(t).short} ${sh.n} 射向${dn[sd]}路，门将扑向${dn[kd]}路——${g?'球进了！':sd===kd?'被扑出！':'打偏了！'}`;
+  addLog('点球：'+P.msg,g?'goal':'');
+  const n0=P.k[0].length,n1=P.k[1].length,g0=P.k[0].filter(x=>x).length,g1=P.k[1].filter(x=>x).length;
+  if((n0<=5&&n1<=5&&(g0+5-n0<g1||g1+5-n1<g0))||(n0>=5&&n0===n1&&g0!==g1)){P.done=true;P.win=g0>g1?0:1;addLog(`点球大战 ${g0}:${g1}，${team(P.win).name}获胜！`,'goal')}
+  P.turn=1-t;
+}
+/* 房主处理双方的操作。who: 0=房主(北辰) 1=客人(铁锤) */
+function handle(m,who){
+  if(!S||!m)return;
+  const inField=id=>field(who).some(p=>p.id===id);
+  if(m.t==='att'&&S.phase==='att'&&who===S.poss){
+    const k=m.card!=null?S.hand[who][m.card]:null;
+    if(!ACT[m.act]?.z.includes(zOf(who))||!inField(m.pid)||(k&&!cardOk(k,'A',m.act))||(m.hl&&S.mom[who]<10))return;
+    S.pend={A:{act:m.act,pid:m.pid,card:k||null,hl:!!m.hl}};S.phase='def';
+  }else if(m.t==='def'&&S.phase==='def'&&who!==S.poss){
+    const k=m.card!=null?S.hand[who][m.card]:null;
+    if(!RES[m.res]||!inField(m.pid)||(k&&!cardOk(k,'D'))||(m.hl&&S.mom[who]<10))return;
+    resolve(S.poss,S.pend.A,{res:m.res,pid:m.pid,card:k||null,hl:!!m.hl});
+  }else if(m.t==='ready'&&(['rev','half','end'].includes(S.phase)||S.pens?.done)){
+    S.ready[who]=true;
+    if(S.ready[0]&&S.ready[1]){S.ready={};if(S.phase==='rev')next();else if(S.phase==='half')secondHalf();else newGame()}
+  }else if(m.t==='pen'&&S.phase==='pens'&&!S.pens.done&&!S.pens.ch[who]&&['l','c','r'].includes(m.dir)){
+    S.pens.ch[who]=m.dir;if(S.pens.ch[0]&&S.pens.ch[1])kick();
+  }else return;
+  S.seq++;broadcast();
+}
+/* 发给某一方的版本：藏起对方还没翻开的牌 */
+function view(who){
+  const c=JSON.parse(JSON.stringify(S));
+  if(c.pend&&c.poss!==who){const A=c.pend.A;c.pend.A={pid:A.pid,hasCard:!!A.card,hl:A.hl}}
+  if(c.pens)c.pens.ch={0:!!c.pens.ch[0],1:!!c.pens.ch[1]};
+  return c;
+}
+
+/* ---------- 联网 ---------- */
+const PRE='lvyin-cardgame-';
+function broadcast(){render();if(conn&&conn.open)conn.send({t:'state',S:view(1)})}
+function act(m){SEL.sent=true;if(isHost)handle(m,0);else if(conn&&conn.open)conn.send(m);render()}
+function setNet(t,bad=false){net=t;netBad=bad;render()}
+function noLib(){if(typeof Peer==='undefined'){lobbyMsg='联网组件没有加载出来，请检查网络后刷新页面。';render();return true}}
+function host(){
+  if(noLib())return;
+  myCode=Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[rnd(31)]).join('');
+  isHost=true;me=0;peer=new Peer(PRE+myCode);lobbyMsg='正在创建房间……';render();
+  peer.on('open',()=>{lobbyMsg='把房间码发给朋友，等他加入……';render()});
+  peer.on('connection',c=>{
+    if(conn&&conn.open){c.on('open',()=>c.close());return}
+    conn=c;
+    c.on('open',()=>{setNet('已连接 · 你是房主，执掌北辰FC');if(!S)newGame();S.seq++;broadcast()});
+    c.on('data',m=>handle(m,1));
+    c.on('close',()=>setNet('对手断开了连接。他可以用同一个房间码重新加入，比赛会接着打。',true));
+  });
+  peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();host()}else{lobbyMsg='联网出错：'+e.type;setNet('联网出错：'+e.type,true)}});
+  peer.on('disconnected',()=>{try{peer.reconnect()}catch(_){}});
+}
+function join(code){
+  if(noLib())return;
+  code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length!==5){lobbyMsg='房间码是 5 位。';render();return}
+  isHost=false;me=1;lobbyMsg='正在连接……';render();
+  peer=new Peer();
+  peer.on('open',()=>{
+    conn=peer.connect(PRE+code,{reliable:true});
+    conn.on('open',()=>setNet('已连接 · 你执掌铁锤联'));
+    conn.on('data',m=>{if(m&&m.t==='state'){S=m.S;render()}});
+    conn.on('close',()=>setNet('和房主断开了连接。刷新页面后可以用原来的房间码重新加入。',true));
+  });
+  peer.on('error',e=>{lobbyMsg=e.type==='peer-unavailable'?'找不到这个房间，检查一下房间码，或者让房主确认页面还开着。':'联网出错：'+e.type;render()});
+}
+
+/* ---------- 画面 ---------- */
+function pcard(p,role,z,on){
+  const f=role==='a'?fitA(p,z):fitD(p,z),key=role==='a'?(SEL.act?ACT[SEL.act].at:''):'de';
+  return`<button class="pc ${on?'on':''}" data-pid="${p.id}" aria-pressed="${on}"><div class="pt"><b class="num">${p.num}</b><span class="nm">${esc(p.n)}</span><span class="ps">${p.pos}</span></div>
+  <div class="at">${['pa','dr','sh','de'].map(k=>`<span class="${k===key?'hi':''}"><i>${AT[k]}</i>${p[k]}</span>`).join('')}</div>
+  <div class="sta" title="体力"><span style="width:${p.sta*10}%"></span></div>
+  <div class="ft">${p.tr?`<span class="tr">${TR[p.tr].n}</span>`:''}<span class="${f>0?'gd':'bd'}">${f>0?'位置合适 +1':'不在位置 −2'}</span>${p.sta<4?'<span class="bd">疲劳</span>':''}${p.yc?'<span class="yc">黄牌</span>':''}</div></button>`;
+}
+function tcards(side){
+  const h=S.hand[me];if(!h.length)return'<p class="hint">本半场战术卡已用完。</p>';
+  return`<div class="chips">${h.map((k,i)=>`<button class="ch tc ${SEL.card===i?'on':''}" data-card="${i}" ${cardOk(k,side,SEL.act)?'':'disabled'}>${k.n}<small>${k.d}</small></button>`).join('')}</div>`;
+}
+const hlBtn=()=>S.mom[me]>=10?`<div class="step">势头已满</div><button class="ch hl ${SEL.hl?'on':''}" data-hl="1">高光时刻 +5<small>用掉全部势头</small></button>`:'';
+const wait=t=>`<div class="wait">${t}</div>`;
+const readyBtn=(label)=>S.ready?.[me]?wait('等待对手……'):`<button class="go" data-go="ready">${label}</button>`;
+function lobby(){
+  return`<p class="st">联网双人对战</p><p class="hint">一人创建房间，把房间码发给朋友；朋友打开同一个页面，输入房间码加入。</p>
+  ${myCode?`<div class="code">${myCode}</div>`:`<button class="go" data-go="host">创建房间</button>
+  <div class="step">或者加入朋友的房间</div><div class="jn"><input id="code" maxlength="5" placeholder="房间码" autocomplete="off" aria-label="房间码"><button class="ch" data-go="join">加入</button></div>`}
+  <p class="hint" style="margin-top:12px">${esc(lobbyMsg)}</p>`;
+}
+function panel(){
+  if(!S)return lobby();
+  const mine=S.poss===me;
+  if(S.phase==='att'){
+    if(!mine)return`<p class="st">对手持球 · ${ZN[me===0?S.pos:4-S.pos]}</p>${wait('对手正在选择持球人和动作……')}`;
+    if(SEL.sent)return wait('已出牌，等待对手应对……');
+    const z=zOf(me);
+    return`<p class="st">你方持球 · ${ZN[z]}</p><p class="hint">选动作和持球人。出牌后对手会看到持球人，但看不到你的动作。</p>
+    <div class="step">1　选择动作</div><div class="chips">${Object.keys(ACT).map(a=>`<button class="ch ${SEL.act===a?'on':''}" data-act="${a}" ${ACT[a].z.includes(z)?'':'disabled'}>${ACT[a].n}<small>${a==='sh'&&z===3?'远射 −3':ACT[a].h}</small></button>`).join('')}</div>
+    <div class="step">2　选择持球人</div><div class="grid">${field(me).map(p=>pcard(p,'a',z,SEL.pid===p.id)).join('')}</div>
+    <div class="step">3　战术卡（可选）</div>${tcards('A')}${hlBtn()}
+    <button class="go" data-go="ok" ${SEL.act&&SEL.pid?'':'disabled'}>出牌</button>`}
+  if(S.phase==='def'){
+    if(mine)return`<p class="st">你方持球 · ${ZN[zOf(me)]}</p>${wait('已出牌，对手正在猜你的意图……')}`;
+    if(SEL.sent)return wait('已应对，马上翻牌……');
+    const A=S.pend.A,z=zOf(1-me),c=pById(A.pid);
+    return`<p class="st">对手持球 · ${ZN[me===0?S.pos:4-S.pos]}</p><p class="hint">看清持球人，猜他要做什么。</p>
+    <div class="opp"><b class="num">${c.num}</b><div><b>${esc(c.n)}</b>　${c.pos}　传${c.pa} 带${c.dr} 射${c.sh}<br><small>${c.tr?`【${TR[c.tr].n}】${TR[c.tr].d}`:'无特质'}</small></div></div>
+    ${A.card||A.hasCard?'<p class="note">对手扣下了一张战术卡……</p>':''}${A.hl?'<p class="note">对手打出了高光时刻！</p>':''}
+    <div class="step">1　选择应对</div><div class="chips">${Object.keys(RES).map(r=>`<button class="ch ${SEL.res===r?'on':''}" data-res="${r}">${RES[r].n}<small>${RES[r].h}</small></button>`).join('')}</div>
+    <div class="step">2　派谁防守</div><div class="grid">${field(me).map(p=>pcard(p,'d',z,SEL.pid===p.id)).join('')}</div>
+    <div class="step">3　战术卡（可选）</div>${tcards('D')}${hlBtn()}
+    <button class="go" data-go="ok" ${SEL.res&&SEL.pid?'':'disabled'}>应对</button>`}
+  if(S.phase==='rev'){const R=S.rev;
+    const side=isA=>{const P=pById(isA?R.apId:R.dpId),parts=isA?R.aP:R.dP,name=isA?ACT[R.A.act].n:RES[R.D.res].n,t=isA?R.at:1-R.at;
+      return`<div class="side ${t===me?'':'a'}"><h3>${name}</h3><p>${t===me?'你':'对手'} · ${esc(P.n)}</p>${parts.map(([l,v])=>`<div class="row"><span>${esc(l)}</span><b class="${v<0?'neg':''}">${v>0?'+':''}${v}</b></div>`).join('')}<div class="tot">${isA?R.a:R.d}</div></div>`};
+    const iAtt=R.at===me;
+    return`<div class="rv">${side(iAtt)}${side(!iAtt)}</div><div class="res ${R.out==='goal'?'goal':''}">${esc(R.txt)}</div>${R.notes.map(n=>`<p class="note">${esc(n)}</p>`).join('')}${readyBtn('继续')}`}
+  const my=S.score[me],op=S.score[1-me],st=`射门 ${S.stats.sh[me]} : ${S.stats.sh[1-me]}　成功推进 ${S.stats.ok[me]} : ${S.stats.ok[1-me]}`;
+  if(S.phase==='half')return`<p class="st">中场休息 ${my} : ${op}</p><p class="hint">${st}。下半场全员恢复 3 点体力，重新发 3 张战术卡，铁锤联开球。</p>${readyBtn('开始下半场')}`;
+  if(S.phase==='pens'){const P=S.pens,dots=t=>Array.from({length:Math.max(5,P.k[t].length)},(_,i)=>`<i class="${P.k[t][i]===undefined?'':P.k[t][i]?'g':'m'}"></i>`).join('');
+    const head=`<p class="st">点球大战</p><div class="pk"><b style="width:3em">${team(me).short}</b>${dots(me)}</div><div class="pk"><b style="width:3em">${team(1-me).short}</b>${dots(1-me)}</div><p class="hint">${esc(P.msg)}</p>`;
+    if(P.done)return head+`<div class="res goal">${P.win===me?'你赢了！':'惜败。'}</div>${readyBtn('再来一局')}`;
+    if(P.ch[me]||SEL.sent)return head+wait('已选好方向，等待对手……');
+    return head+`<div class="step">${P.turn===me?'你来罚：选择射门方向':'对手来罚：选择扑救方向'}</div><div class="chips">${[['l','左'],['c','中'],['r','右']].map(([k,n])=>`<button class="ch" data-pen="${k}">${n}路</button>`).join('')}</div>`}
+  return`<p class="st">${my>op?'胜利！':'失利'}　${my} : ${op}</p><p class="hint">${st}。</p>${readyBtn('再来一局')}`;
+}
+function render(){
+  $('#net').textContent=net;$('#net').className='net'+(netBad?' bad':'');
+  if(S&&S.seq!==lastSeq){SEL={};lastSeq=S.seq}
+  if(!S){$('#sb').innerHTML='';$('#pitch').innerHTML='';$('#log').innerHTML='';$('#panel').innerHTML=lobby();return}
+  const bar=t=>`<div class="bar ${t===me?'y':'a'} ${S.mom[t]>=10?'full':''}">${Array.from({length:10},(_,i)=>`<i class="${i<S.mom[t]?'f':''}"></i>`).join('')}</div>`;
+  const clock=S.phase==='pens'?'点球':S.phase==='end'?'完场':S.phase==='half'?'中场':`${S.min}′`;
+  $('#sb').innerHTML=`<div class="sb"><div class="tm" style="color:var(--you)">${team(me).name}<small>你</small></div><div class="sc">${S.score[me]} : ${S.score[1-me]}<small>${clock}</small></div><div class="tm r" style="color:var(--ai)">${team(1-me).name}<small>对手</small></div></div>
+  <div class="mo"><div>你的势头 ${S.mom[me]>=10?'· 高光就绪':''}${bar(me)}</div><div>对手势头 ${S.mom[1-me]>=10?'· 高光就绪':''}${bar(1-me)}</div></div>`;
+  const vz=me===0?S.pos:4-S.pos,ch=S.chance[S.poss];
+  $('#pitch').innerHTML=`<div class="pitch">${ZN.map((n,i)=>`<div class="zn ${i===vz?'cur':''}">${i===0||i===4?'<span class="box"></span>':''}${n}</div>`).join('')}<span class="cl"></span><span class="cc"></span><span class="dir">你的进攻方向 →</span>${ch?`<span class="chc">射门机会 +${ch}</span>`:''}<span class="ball ${S.poss===me?'y':'a'}" style="left:${vz*20+10}%"></span></div>`;
+  $('#panel').innerHTML=panel();
+  $('#log').innerHTML=S.log.map(l=>`<p class="${l.c}">${esc(l.t)}</p>`).join('');
+}
+$('#panel').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  const d=b.dataset;
+  if(d.go==='host')return host();
+  if(d.go==='join')return join($('#code').value);
+  if(!S)return;
+  if(d.act){SEL.act=d.act;if(SEL.card!=null&&!cardOk(S.hand[me][SEL.card],'A',SEL.act))SEL.card=null}
+  else if(d.res)SEL.res=d.res;
+  else if(d.pid)SEL.pid=d.pid;
+  else if(d.card!==undefined){const i=+d.card;SEL.card=SEL.card===i?null:i}
+  else if(d.hl)SEL.hl=!SEL.hl;
+  else if(d.go==='ok')return act(S.phase==='att'?{t:'att',act:SEL.act,pid:SEL.pid,card:SEL.card??null,hl:!!SEL.hl}:{t:'def',res:SEL.res,pid:SEL.pid,card:SEL.card??null,hl:!!SEL.hl});
+  else if(d.go==='ready')return act({t:'ready'});
+  else if(d.pen)return act({t:'pen',dir:d.pen});
+  render();
+});
+$('#panel').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='code')join(e.target.value)});
+$('#trl').innerHTML=Object.values(TR).map(t=>`<li><b>${t.n}</b>：${t.d}</li>`).join('');
+render();
+}
+</script></body></html>
